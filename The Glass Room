@@ -61,7 +61,7 @@ Evaluation routing: Items in deterministic categories (belief_attribution, neste
 
 Scoring measures both task accuracy and confidence calibration. The benchmark reports overall accuracy, accuracy by ToM order, accuracy by category, cognitive ceiling (highest ToM order with >50% accuracy), and overconfidence ratio. Bootstrap confidence intervals and item-level difficulty analysis are supported.
 
-Models evaluated: 12+ models across capability tiers — Claude Opus 4, o3, Gemini 2.5 Pro, DeepSeek-R1 (frontier); GPT-4.1, Claude Sonnet 4, Gemini 2.5 Flash, DeepSeek-V3 (strong); GPT-4o, Mistral Large, Gemma 3 27B (mid); Ministral 3B (baseline).
+Models evaluated: 6 models available in the Kaggle benchmark runtime, selected at execution time from the benchmark SDK catalog: Google Gemini 2.5 Pro, Google Gemini 2.0 Flash, Qwen3-235B-A22B-Instruct-2507, Qwen3-Coder-480B-A35B-Instruct, DeepSeek-R1-0528, and DeepSeek-V3.1.
 
 Results, Insights, and Conclusions
 The benchmark produces a clear performance gradient rather than a floor or ceiling effect, confirming strong discriminatory power across model tiers.
