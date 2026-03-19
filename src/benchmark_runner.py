@@ -30,6 +30,7 @@ from .pragmatic_inference import PragmaticInferenceEngine
 from .coalition_dynamics import CoalitionDynamicsEngine
 from .role_adaptation import RoleAdaptationEngine
 from .implicit_social_contracts import ImplicitSocialContractsEngine
+from .negotiation_scenarios import NegotiationEngine
 from .adversarial_filter import AdversarialFilter
 
 
@@ -121,6 +122,7 @@ class GlassRoomBenchmark:
         self._add_coalition_items(new_dim_target)
         self._add_role_adaptation_items(new_dim_target)
         self._add_social_contract_items(new_dim_target)
+        self._add_negotiation_items(new_dim_target)
         
         # ── Adversarial filtering ──
         adv_filter = AdversarialFilter()
@@ -342,6 +344,25 @@ class GlassRoomBenchmark:
                 tom_order=sc.tom_order,
                 difficulty_level=sc.difficulty_level,
                 explanation=sc.explanation,
+            )
+            self.all_questions.append(q)
+    
+    def _add_negotiation_items(self, count: int):
+        """Generate negotiation items and wrap as BenchmarkQuestions."""
+        engine = NegotiationEngine(seed=self.seed)
+        negotiation_scenarios = engine.generate_scenarios(count)
+        
+        for ns in negotiation_scenarios:
+            q = BenchmarkQuestion(
+                question_id=ns.scenario_id,
+                scenario_id=ns.scenario_id,
+                question_text=ns.question_text,
+                correct_answer=ns.correct_answer,
+                wrong_answers=ns.wrong_answers,
+                category=QuestionCategory.NEGOTIATION,
+                tom_order=ns.tom_order,
+                difficulty_level=ns.difficulty_level,
+                explanation=ns.explanation,
             )
             self.all_questions.append(q)
     

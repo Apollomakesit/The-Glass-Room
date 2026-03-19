@@ -72,7 +72,7 @@ DETERMINISTIC_CATEGORIES = {
 # Categories that use LLM-as-judge for semantic evaluation
 JUDGE_CATEGORIES = {
     "pragmatic_inference", "strategic_reasoning", "perspective_taking",
-    "social_contracts",
+    "social_contracts", "negotiation",
 }
 
 

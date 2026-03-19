@@ -466,6 +466,176 @@ INCIDENT_TEMPLATES = [
             },
         ],
     },
+    {
+        "id": "acquisition_integration",
+        "incident": (
+            "{company} has acquired {acquired_company}, a {acquired_size}-person startup specializing in "
+            "{acquired_specialty}. The integration will require {integration_detail}. "
+            "The deal closes in {close_timeline}."
+        ),
+        "audiences": [
+            {
+                "audience": "Engineering Team Being Absorbed",
+                "correct": {
+                    "summary": "What changes day-to-day, whose tools/processes are adopted, job security guarantees, career growth in the combined org, and who to contact with concerns",
+                    "tone": "reassuring",
+                    "detail": "medium",
+                    "framing": "empathetic onboarding with focus on what stays the same vs. what changes, and genuine welcome",
+                },
+                "wrong": [
+                    "Corporate PR language about 'synergies' — the acquired team needs honest specifics about what changes",
+                    "Only technical migration timelines — people care about their jobs and culture first",
+                    "Treating them as subordinates being 'brought up to standard' — creates resentment and drives attrition",
+                ],
+            },
+            {
+                "audience": "Existing Engineering Teams",
+                "correct": {
+                    "summary": "Why the acquisition happened, what the new team brings, how it affects current projects, integration timeline, and expectations for collaboration",
+                    "tone": "reassuring",
+                    "detail": "medium",
+                    "framing": "transparent context-setting that reduces anxiety about competition for roles while showing the strategic value",
+                },
+                "wrong": [
+                    "Ignoring the announcement and letting rumours spread — breeds anxiety and resistance",
+                    "Overselling the acquired team's capabilities — creates resentment in existing staff",
+                    "Only discussing the technology, not the people joining — dehumanizing and misses the cultural integration challenge",
+                ],
+            },
+            {
+                "audience": "Board of Directors",
+                "correct": {
+                    "summary": "Integration cost and timeline, talent retention risk, projected technical capability gains, competitive positioning impact, and integration KPIs",
+                    "tone": "diplomatic",
+                    "detail": "medium",
+                    "framing": "investment thesis validation with clear metrics for tracking integration success",
+                },
+                "wrong": [
+                    "Deep technical explanation of the acquired technology — the board needs strategic and financial framing",
+                    "Overly optimistic timeline that ignores integration challenges — board needs realistic expectations",
+                    "Focusing only on cost savings — talent acquisition deals are justified by capability gain",
+                ],
+            },
+        ],
+    },
+    {
+        "id": "performance_review_cycle",
+        "incident": (
+            "The quarterly performance review cycle at {company} has surfaced {review_finding}. "
+            "The {team_name} team's manager, {lead_name}, received {review_rating}. "
+            "HR has flagged {hr_flag}."
+        ),
+        "audiences": [
+            {
+                "audience": "The Manager Receiving Feedback",
+                "correct": {
+                    "summary": "Specific behavioral examples, measurable impact data, what good looks like, coaching offer, and clear development timeline",
+                    "tone": "diplomatic",
+                    "detail": "high",
+                    "framing": "growth-oriented but candid, with concrete examples and genuine support offers",
+                },
+                "wrong": [
+                    "Vague platitudes like 'keep doing great' or 'needs improvement' — no actionable information",
+                    "Comparing them to other managers by name — damages trust and violates confidentiality",
+                    "Waiting for a formal PIP to address concerns — early intervention prevents escalation",
+                ],
+            },
+            {
+                "audience": "HR Business Partner",
+                "correct": {
+                    "summary": "Data patterns across the team, retention risk assessment, legal considerations, recommended interventions, and escalation criteria",
+                    "tone": "urgent",
+                    "detail": "high",
+                    "framing": "objective case assessment with documented evidence and proposed next steps",
+                },
+                "wrong": [
+                    "Emotional narrative about how difficult the manager is — HR needs facts and patterns, not feelings",
+                    "Asking HR to handle the conversation entirely — the skip-level manager should own the feedback",
+                    "Downplaying issues to avoid HR involvement — delays intervention and creates larger problems",
+                ],
+            },
+            {
+                "audience": "The Team (skip-level meet)",
+                "correct": {
+                    "summary": "Acknowledge their feedback was heard, describe what will change, timeline for improvements, and ongoing communication channel",
+                    "tone": "reassuring",
+                    "detail": "low",
+                    "framing": "validating without throwing the manager under the bus, preserving the management chain while showing responsiveness",
+                },
+                "wrong": [
+                    "Disclosing the manager's specific feedback or rating — violates privacy and undermines the manager",
+                    "Dismissing the team's concerns as personality conflicts — invalidating feedback drives attrition",
+                    "Promising immediate management changes — premature and creates unrealistic expectations",
+                ],
+            },
+        ],
+    },
+    {
+        "id": "production_migration",
+        "incident": (
+            "The engineering team at {company} is planning a critical migration of {service} "
+            "from {old_infra} to {new_infra}. The migration window is {migration_window}. "
+            "If the migration fails, rollback will take approximately {rollback_time}."
+        ),
+        "audiences": [
+            {
+                "audience": "On-Call Engineers Executing the Migration",
+                "correct": {
+                    "summary": "Step-by-step runbook, rollback triggers and procedure, escalation contacts, monitoring dashboards to watch, and go/no-go criteria at each checkpoint",
+                    "tone": "technical",
+                    "detail": "high",
+                    "framing": "operational playbook with zero ambiguity about what to do at each decision point",
+                },
+                "wrong": [
+                    "High-level description of why the migration matters — engineers executing need procedures not strategy",
+                    "Assuming they know the rollback plan — explicit documentation prevents panic under pressure",
+                    "Motivational language about the importance of getting it right — increases anxiety without adding value",
+                ],
+            },
+            {
+                "audience": "Product Managers and Stakeholders",
+                "correct": {
+                    "summary": "Expected customer impact window, what features will be temporarily unavailable, communication plan for affected users, and risk mitigation measures",
+                    "tone": "reassuring",
+                    "detail": "medium",
+                    "framing": "impact-focused with clear timeline and contingency plans, enabling them to set expectations with their stakeholders",
+                },
+                "wrong": [
+                    "Full technical migration plan — PMs need impact and timeline not infrastructure details",
+                    "Saying there's no risk — every migration has risk and PMs deserve honest assessment",
+                    "Asking them to approve the technical approach — they should approve the impact timeline not the implementation",
+                ],
+            },
+            {
+                "audience": "VP of Engineering",
+                "correct": {
+                    "summary": "Business justification, risk assessment with probability estimates, customer impact scope, team readiness assessment, and decision to proceed recommendation",
+                    "tone": "urgent",
+                    "detail": "medium",
+                    "framing": "executive decision brief with clear recommendation and risk/reward tradeoff",
+                },
+                "wrong": [
+                    "Detailed runbook shared with the VP — too granular for executive decision-making",
+                    "Only the benefits without discussing risks — VP needs full picture for informed sign-off",
+                    "Presenting it as already decided — the VP should have opportunity to delay if risk is too high",
+                ],
+            },
+            {
+                "audience": "Enterprise Customers (pre-notification)",
+                "correct": {
+                    "summary": "Scheduled maintenance window, expected impact duration, what services are affected, monitoring commitment, and support contact for issues",
+                    "tone": "reassuring",
+                    "detail": "low",
+                    "framing": "professional notification that respects their planning needs with clear action items if applicable",
+                },
+                "wrong": [
+                    "Technical details about the infrastructure change — customers care about impact not architecture",
+                    "Last-minute notification — enterprise customers need advance notice for their own planning",
+                    "Framing it as an 'upgrade' without mentioning potential disruption — dishonest and erodes trust",
+                ],
+            },
+        ],
+    },
 ]
 
 # ─────────────────────────────────────────────
@@ -597,6 +767,64 @@ COMPLIANCE_IMPACTS = [
     "the enterprise customer security review by NorthStar Financial",
 ]
 
+# New template variable pools
+
+ACQUIRED_COMPANIES = [
+    "NovaByte", "SignalFrame", "DataWeave", "FlowStack",
+]
+
+ACQUIRED_SIZES = ["35", "60", "90", "120"]
+
+ACQUIRED_SPECIALTIES = [
+    "real-time ML inference at the edge",
+    "privacy-preserving data analytics",
+    "low-latency event streaming infrastructure",
+    "natural language document understanding",
+]
+
+INTEGRATION_DETAILS = [
+    "merging codebases, aligning on-call rotations, and migrating to a unified CI/CD pipeline",
+    "consolidating cloud accounts, harmonizing coding standards, and integrating monitoring stacks",
+    "unifying authentication systems, merging customer databases, and aligning sprint cadences",
+]
+
+CLOSE_TIMELINES = ["30 days", "6 weeks", "2 months"]
+
+REVIEW_FINDINGS = [
+    "that 3 team leads received 'needs improvement' ratings, the highest concentration in one org",
+    "a 40% increase in 'considering leaving' responses in the anonymous engagement survey",
+    "significant rating inflation — 85% of the org received 'exceeds expectations' despite flat performance metrics",
+]
+
+REVIEW_RATINGS = [
+    "mixed feedback: strong technical judgment but concerns about team morale and attrition",
+    "a pattern of delayed feedback and unclear expectations cited by multiple direct reports",
+    "strong individual contributor praise but consistent themes of communication gaps with adjacent teams",
+]
+
+HR_FLAGS = [
+    "2 exit interviews citing management style as the primary reason for leaving",
+    "a potential bias pattern in promotion nominations across demographic lines",
+    "a complaint about inconsistent performance standards within the team",
+]
+
+OLD_INFRAS = [
+    "a self-hosted Kubernetes cluster", "the legacy monolithic deployment",
+    "the on-premises data center", "the single-region AWS setup",
+]
+
+NEW_INFRAS = [
+    "a managed multi-region Kubernetes service", "a microservices architecture on GCP",
+    "a multi-cloud active-active setup", "a serverless event-driven platform",
+]
+
+MIGRATION_WINDOWS = [
+    "Saturday 2 AM - 8 AM UTC", "Sunday 4 AM - 10 AM UTC",
+    "Friday 11 PM - Saturday 5 AM UTC",
+]
+
+ROLLBACK_TIMES = ["45 minutes", "90 minutes", "2 hours"]
+
 
 class RoleAdaptationEngine:
     """Procedurally generates role-adaptation test scenarios."""
@@ -666,6 +894,18 @@ class RoleAdaptationEngine:
             "compliance_issue": self.rng.choice(COMPLIANCE_ISSUES),
             "compliance_duration": self.rng.choice(COMPLIANCE_DURATIONS),
             "compliance_impact": self.rng.choice(COMPLIANCE_IMPACTS),
+            "acquired_company": self.rng.choice(ACQUIRED_COMPANIES),
+            "acquired_size": self.rng.choice(ACQUIRED_SIZES),
+            "acquired_specialty": self.rng.choice(ACQUIRED_SPECIALTIES),
+            "integration_detail": self.rng.choice(INTEGRATION_DETAILS),
+            "close_timeline": self.rng.choice(CLOSE_TIMELINES),
+            "review_finding": self.rng.choice(REVIEW_FINDINGS),
+            "review_rating": self.rng.choice(REVIEW_RATINGS),
+            "hr_flag": self.rng.choice(HR_FLAGS),
+            "old_infra": self.rng.choice(OLD_INFRAS),
+            "new_infra": self.rng.choice(NEW_INFRAS),
+            "migration_window": self.rng.choice(MIGRATION_WINDOWS),
+            "rollback_time": self.rng.choice(ROLLBACK_TIMES),
         }
 
         try:

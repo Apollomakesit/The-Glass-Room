@@ -56,6 +56,7 @@ class QuestionCategory(Enum):
     STRATEGIC_REASONING = "strategic_reasoning"           # Goal inference
     PERSPECTIVE_TAKING = "perspective_taking"             # Cognitive empathy
     SOCIAL_CONTRACTS = "social_contracts"                 # Implicit norms
+    NEGOTIATION = "negotiation"                           # Misaligned goals
 
 
 @dataclass

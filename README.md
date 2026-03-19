@@ -9,7 +9,7 @@
 
 ## What This Benchmark Measures
 
-The Glass Room tests whether language models can truly *reason* about social situations across five complementary dimensions: recursive belief tracking, pragmatic inference, organizational coalition dynamics, audience-adaptive communication, and implicit social contracts. Unlike existing ToM benchmarks that probe a single skill, this produces a **multi-dimensional cognitive profile** revealing exactly where social reasoning breaks down.
+The Glass Room tests whether language models can truly *reason* about social situations across six complementary dimensions: recursive belief tracking, pragmatic inference, organizational coalition dynamics, audience-adaptive communication, implicit social contracts, and negotiation strategy. Unlike existing ToM benchmarks that probe a single skill, this produces a **multi-dimensional cognitive profile** revealing exactly where social reasoning breaks down.
 
 ### The Core Innovation
 
@@ -22,15 +22,16 @@ Perception Channels × Action Visibility × Communication Truthfulness
 
 Every question has a mathematically derivable answer, and the scenario space exceeds 10¹² configurations — making training data contamination effectively impossible.
 
-### Five Evaluation Dimensions
+### Six Evaluation Dimensions
 
 | Dimension | What It Tests | Item Count | Source |
 |---|---|---|---|
 | **Recursive Belief Tracking** | 1st–4th order ToM, false beliefs, deception detection, information asymmetry | ~800 | Procedural belief engine |
-| **Pragmatic Inference** | Corporate euphemisms, indirect refusals, escalation signals, strategic omissions | ~260 | Enterprise communication templates |
-| **Coalition Dynamics** | Blocking coalitions, pivotal voters, hidden agendas, silent resistance, executive override | ~250 | Organizational stakeholder scenarios |
-| **Role Adaptation** | Audience-aware register shifting, information selectivity, tone calibration | ~70 | Incident communication scenarios |
-| **Implicit Social Contracts** | Escalation norms, CC etiquette, meeting protocols, boundary respect | ~190 | Workplace norm templates |
+| **Pragmatic Inference** | Corporate euphemisms, indirect refusals, escalation signals, strategic omissions | ~266 | Enterprise communication templates |
+| **Coalition Dynamics** | Blocking coalitions, pivotal voters, hidden agendas, silent resistance, executive override | ~252 | Organizational stakeholder scenarios |
+| **Role Adaptation** | Audience-aware register shifting, information selectivity, tone calibration | ~102 | Incident communication scenarios |
+| **Implicit Social Contracts** | Escalation norms, CC etiquette, meeting protocols, boundary respect | ~191 | Workplace norm templates |
+| **Negotiation** | ZOPA analysis, BATNA assessment, concession prediction, leverage, logrolling | ~277 | Game-theoretic negotiation scenarios |
 
 ### What It Tests (Mapped to DeepMind's Cognitive Framework)
 
@@ -45,6 +46,7 @@ Every question has a mathematically derivable answer, and the scenario space exc
 | Coalition Dynamics | Strategic Reasoning | 2nd-3rd | ~45% accuracy |
 | Role Adaptation | Perspective Taking | 2nd | ~60% accuracy |
 | Social Contracts | Social Norms (implicit) | 2nd | ~55% accuracy |
+| Negotiation | Strategic Reasoning (negotiation) | 2nd | TBD |
 
 ### Discriminatory Power
 
@@ -90,8 +92,9 @@ This gradient reveals the **exact cognitive ceiling** where each model's social 
 │ QuestionGenerator   │     │  Social Cognition Engines           │
 │ (question_gen.py)   │     │  ├── PragmaticInferenceEngine       │
 │                     │     │  ├── CoalitionDynamicsEngine        │
-│  11 categories,     │     │  ├── RoleAdaptationEngine           │
-│  5 difficulty levels│     │  └── ImplicitSocialContractsEngine  │
+│  12 categories,     │     │  ├── RoleAdaptationEngine           │
+│  5 difficulty levels│     │  ├── ImplicitSocialContractsEngine  │
+│                     │     │  └── NegotiationEngine              │
 └────────┬────────────┘     └──────────────┬──────────────────────┘
          │                                 │
          └──────────┬──────────────────────┘
@@ -100,8 +103,9 @@ This gradient reveals the **exact cognitive ceiling** where each model's social 
 │   ScoringEngine     │     │  Quality Assurance                  │
 │   (scoring.py)      │     │  ├── AdversarialFilter              │
 │                     │     │  ├── Bootstrap CIs                  │
-│   Confidence-       │     │  └── Multi-sample evaluation        │
-│   weighted scoring  │     │                                     │
+│   Confidence-       │     │  ├── IRT item analysis              │
+│   weighted scoring  │     │  └── Multi-sample evaluation        │
+│                     │     │                                     │
 └─────────────────────┘     └─────────────────────────────────────┘
 ```
 

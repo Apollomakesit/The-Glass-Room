@@ -396,3 +396,209 @@ class ScoringEngine:
         upper_idx = int((1 - alpha / 2) * n_bootstrap) - 1
         
         return (bootstrap_means[lower_idx], bootstrap_means[upper_idx])
+
+    # ─────────────────────────────────────────────
+    # Item Response Theory (IRT) Analysis
+    # ─────────────────────────────────────────────
+    
+    def compute_irt_analysis(self, multi_model_results: list[BenchmarkResults],
+                             questions: list) -> dict:
+        """Compute 2PL IRT-style item analysis from multi-model response data.
+        
+        Uses point-biserial discrimination and classical difficulty estimation.
+        
+        Args:
+            multi_model_results: List of BenchmarkResults from different models
+            questions: List of BenchmarkQuestion objects
+            
+        Returns:
+            Dictionary with per-item difficulty, discrimination, and quality flags
+        """
+        if len(multi_model_results) < 2:
+            return {"error": "Need results from ≥2 models for IRT analysis"}
+        
+        question_ids = [q.question_id for q in questions]
+        response_matrix = {qid: [] for qid in question_ids}
+        
+        for result in multi_model_results:
+            score_map = {qs.question_id: qs.is_correct for qs in result.question_scores}
+            for qid in question_ids:
+                response_matrix[qid].append(1 if score_map.get(qid, False) else 0)
+        
+        n_models = len(multi_model_results)
+        model_abilities = [r.overall_accuracy for r in multi_model_results]
+        
+        items = []
+        for q in questions:
+            qid = q.question_id
+            responses = response_matrix[qid]
+            p_correct = sum(responses) / n_models if n_models > 0 else 0.0
+            discrimination = self._point_biserial(responses, model_abilities)
+            
+            flags = []
+            if discrimination < 0.3:
+                flags.append("low_discrimination")
+            if p_correct > 0.95:
+                flags.append("too_easy")
+            elif p_correct < 0.05:
+                flags.append("too_hard")
+            if discrimination < 0:
+                flags.append("negative_discrimination")
+            
+            items.append({
+                "question_id": qid,
+                "category": q.category.value,
+                "difficulty": round(p_correct, 4),
+                "discrimination": round(discrimination, 4),
+                "flags": flags,
+                "quality": "good" if discrimination >= 0.3 and 0.1 <= p_correct <= 0.9 else "review",
+            })
+        
+        good_items = sum(1 for i in items if i["quality"] == "good")
+        review_items = sum(1 for i in items if i["quality"] == "review")
+        avg_disc = sum(i["discrimination"] for i in items) / len(items) if items else 0
+        
+        return {
+            "n_items": len(items),
+            "n_models": n_models,
+            "good_items": good_items,
+            "review_items": review_items,
+            "avg_discrimination": round(avg_disc, 4),
+            "items": items,
+        }
+    
+    def _point_biserial(self, item_scores: list[int], 
+                         total_scores: list[float]) -> float:
+        """Compute point-biserial correlation between binary item and continuous total."""
+        n = len(item_scores)
+        if n < 3:
+            return 0.0
+        
+        correct_totals = [t for s, t in zip(item_scores, total_scores) if s == 1]
+        incorrect_totals = [t for s, t in zip(item_scores, total_scores) if s == 0]
+        
+        if not correct_totals or not incorrect_totals:
+            return 0.0
+        
+        mean_correct = sum(correct_totals) / len(correct_totals)
+        mean_incorrect = sum(incorrect_totals) / len(incorrect_totals)
+        p = sum(item_scores) / n
+        q = 1 - p
+        
+        if p == 0 or q == 0:
+            return 0.0
+        
+        mean_total = sum(total_scores) / n
+        var_total = sum((t - mean_total) ** 2 for t in total_scores) / n
+        std_total = math.sqrt(var_total) if var_total > 0 else 1.0
+        
+        rpb = (mean_correct - mean_incorrect) / std_total * math.sqrt(p * q)
+        return max(-1.0, min(1.0, rpb))
+
+    # ─────────────────────────────────────────────
+    # Paired Model Comparison
+    # ─────────────────────────────────────────────
+    
+    def paired_model_comparison(self, results_a: BenchmarkResults, 
+                                 results_b: BenchmarkResults) -> dict:
+        """Paired comparison using McNemar's test and bootstrap CIs.
+        
+        Args:
+            results_a: Results from model A
+            results_b: Results from model B
+            
+        Returns:
+            Dictionary with paired statistics including McNemar's test
+        """
+        scores_a = {qs.question_id: qs.is_correct for qs in results_a.question_scores}
+        scores_b = {qs.question_id: qs.is_correct for qs in results_b.question_scores}
+        
+        common_ids = set(scores_a.keys()) & set(scores_b.keys())
+        if len(common_ids) < 10:
+            return {"error": "Need ≥10 common items for paired comparison"}
+        
+        both_correct = 0
+        a_only = 0
+        b_only = 0
+        both_wrong = 0
+        paired_diffs = []
+        
+        for qid in common_ids:
+            ac = scores_a[qid]
+            bc = scores_b[qid]
+            if ac and bc:
+                both_correct += 1
+                paired_diffs.append(0)
+            elif ac and not bc:
+                a_only += 1
+                paired_diffs.append(1)
+            elif not ac and bc:
+                b_only += 1
+                paired_diffs.append(-1)
+            else:
+                both_wrong += 1
+                paired_diffs.append(0)
+        
+        discordant = a_only + b_only
+        if discordant > 0:
+            mcnemar_chi2 = (abs(a_only - b_only) - 1) ** 2 / discordant
+            z = math.sqrt(mcnemar_chi2) if mcnemar_chi2 > 0 else 0
+            p_value = 2 * (1 - 0.5 * (1 + math.erf(abs(z) / math.sqrt(2))))
+        else:
+            mcnemar_chi2 = 0.0
+            p_value = 1.0
+        
+        n = len(common_ids)
+        acc_a = (both_correct + a_only) / n
+        acc_b = (both_correct + b_only) / n
+        diff = acc_a - acc_b
+        
+        rng = random.Random(42)
+        bootstrap_diffs = []
+        for _ in range(1000):
+            sample = [paired_diffs[rng.randint(0, n - 1)] for _ in range(n)]
+            bootstrap_diffs.append(sum(sample) / n)
+        bootstrap_diffs.sort()
+        diff_ci = (bootstrap_diffs[25], bootstrap_diffs[974])
+        
+        # Per-category paired comparison
+        category_paired = {}
+        cat_map_a = {}
+        cat_map_b = {}
+        for qs in results_a.question_scores:
+            if qs.question_id in common_ids:
+                cat_map_a.setdefault(qs.category, {})[qs.question_id] = qs.is_correct
+        for qs in results_b.question_scores:
+            if qs.question_id in common_ids:
+                cat_map_b.setdefault(qs.category, {})[qs.question_id] = qs.is_correct
+        
+        for cat in sorted(set(cat_map_a.keys()) & set(cat_map_b.keys())):
+            cat_ids = set(cat_map_a[cat].keys()) & set(cat_map_b[cat].keys())
+            if len(cat_ids) >= 5:
+                ca = sum(1 for qid in cat_ids if cat_map_a[cat][qid])
+                cb = sum(1 for qid in cat_ids if cat_map_b[cat][qid])
+                category_paired[cat] = {
+                    "n_items": len(cat_ids),
+                    "accuracy_a": round(ca / len(cat_ids), 4),
+                    "accuracy_b": round(cb / len(cat_ids), 4),
+                    "diff": round((ca - cb) / len(cat_ids), 4),
+                }
+        
+        return {
+            "model_a": results_a.model_name,
+            "model_b": results_b.model_name,
+            "n_common_items": n,
+            "accuracy_a": round(acc_a, 4),
+            "accuracy_b": round(acc_b, 4),
+            "accuracy_difference": round(diff, 4),
+            "accuracy_difference_ci_95": [round(diff_ci[0], 4), round(diff_ci[1], 4)],
+            "mcnemar_chi2": round(mcnemar_chi2, 4),
+            "mcnemar_p_value": round(p_value, 6),
+            "significant_at_05": p_value < 0.05,
+            "both_correct": both_correct,
+            "a_only_correct": a_only,
+            "b_only_correct": b_only,
+            "both_wrong": both_wrong,
+            "agreement_rate": round((both_correct + both_wrong) / n, 4),
+            "category_comparison": category_paired,
+        }
