@@ -1,0 +1,90 @@
+Project Name
+The Glass Room
+
+Team
+Apollomakesit
+
+Problem Statement
+Most social cognition benchmarks evaluate Theory of Mind through fixed-format false-belief stories like the Sally-Anne test. While useful, these tasks have two critical limitations: they test only one narrow slice of social reasoning, and they have become saturated in frontier model training data. Models can pattern-match on familiar story templates without genuinely tracking belief states.
+
+Real-world social cognition requires much more than identifying that Sally thinks the marble is in the basket. It requires reading between the lines of indirect communication, predicting how organizational coalitions will fracture under pressure, adjusting tone and disclosure for different stakeholders, recognizing unwritten workplace norms, and reasoning about leverage and concessions in negotiation. These are the capabilities that determine whether AI systems can function reliably in professional settings — and no existing benchmark measures them.
+
+The Glass Room is a Social Cognition benchmark built for the Google DeepMind × Kaggle Measuring Progress Toward AGI competition. It answers a specific question: what can enterprise-grounded social reasoning tasks reveal about model behavior that standard Theory of Mind benchmarks cannot?
+
+Task & Benchmark Construction
+The Glass Room evaluates six dimensions of social cognition, each targeting distinct sub-abilities from the DeepMind Cognitive Taxonomy (Social Cognition: Theory of Mind, Social Perception, Social Skills):
+
+Recursive belief tracking — 1st through 4th-order Theory of Mind
+Pragmatic inference — decoding indirect language, euphemisms, and strategic omissions
+Coalition dynamics — predicting blocking coalitions, pivotal stakeholders, and alliance fractures
+Role adaptation — adjusting communication for engineers, executives, customers, and boards
+Implicit social contracts — recognizing unwritten workplace norms around escalation, feedback, and information boundaries
+Negotiation — reasoning about leverage, ZOPA, BATNAs, and creative deal structure
+The benchmark core is a formal recursive belief engine that generates multi-agent scenarios with variable perception channels, action visibility, deception, whispering, and narrator modes. Unlike hand-annotated datasets, answers to belief-tracking questions are computed from scenario state — making them formally verifiable rather than subjective.
+
+Each enterprise module generates scenarios procedurally. Pragmatic inference items use fictional workplace communications with euphemisms, indirect refusals, escalation signals, and strategic omissions. Coalition dynamics items use organizational decision scenarios with champions, skeptics, swing voters, gatekeepers, and budget holders. Role adaptation items present the same underlying situation to different audiences. Social contract items test recognition of tacit professional norms. Negotiation items use two-party business scenarios with explicit reservation prices and hidden information.
+
+Dataset
+The benchmark contains 1,869 questions after adversarial filtering, distributed across 1,087 unique procedurally generated scenarios.
+
+Dimension	Questions	Evaluation
+Belief attribution (1st order)	150	Deterministic
+Nested belief (2nd order)	150	Deterministic
+Recursive belief (3rd order)	135	Deterministic
+Deep recursive (4th order)	66	Deterministic
+Information asymmetry	150	Deterministic
+Deception detection	130	Deterministic
+Pragmatic inference	266	LLM-as-judge
+Coalition / strategic reasoning	252	LLM-as-judge
+Role adaptation / perspective taking	102	LLM-as-judge
+Implicit social contracts	191	LLM-as-judge
+Negotiation	277	LLM-as-judge
+Difficulty distribution: Level 1 (50), Level 2 (486), Level 3 (812), Level 4 (418), Level 5 (103) — deliberately weighted toward the middle to maximize discriminatory signal.
+
+ToM order distribution: Order 1 (366), Order 2 (1,302), Order 3 (135), Order 4 (66) — providing a clear difficulty gradient for recursive reasoning.
+
+Key design properties:
+
+Procedural generation: names, locations, goals, visibility conditions, event sequences, organizations, projects, roles, and negotiation parameters vary across items — creating a large scenario space that resists training-data contamination
+Formal verification: structured belief-tracking items have formally derivable answers computed by the belief engine, not human annotations
+Adversarial filtering: a filtering stage removes items solvable by surface heuristics (lexical overlap, specificity bias, negation cues)
+Dual evaluation: deterministic checking for 781 formally verifiable items; RCCO-structured LLM-as-judge for 1,088 open-ended social reasoning items
+Confidence calibration: every item collects a 1–5 confidence rating, enabling metacognitive analysis alongside accuracy
+Technical Details
+The Glass Room is implemented as a modular Python benchmark using the Kaggle Benchmarks SDK. The architecture has two main branches:
+
+Structured Theory of Mind branch uses a world generator, scenario simulator, transcript generator, question generator, and formal belief engine. The belief engine computes ground-truth answers by propagating perception events through agent-specific channels, ensuring correctness is derivable rather than annotated.
+
+Enterprise social reasoning branch adds five modules — pragmatic inference, coalition dynamics, role adaptation, implicit social contracts, and negotiation — each with its own scenario generator and question templates.
+
+Evaluation routing: Items in deterministic categories (belief_attribution, nested_belief, recursive_belief, deep_recursive, deception_detection, information_asymmetry) are checked via string matching with distractor-aware fallbacks. Items in judge categories (pragmatic_inference, strategic_reasoning, perspective_taking, social_contracts, negotiation) are evaluated using an RCCO-structured judge prompt (Role → Context → Constraints → Output) to ensure robust SDK behavior and prevent malformed-JSON crashes.
+
+Scoring measures both task accuracy and confidence calibration. The benchmark reports overall accuracy, accuracy by ToM order, accuracy by category, cognitive ceiling (highest ToM order with >50% accuracy), and overconfidence ratio. Bootstrap confidence intervals and item-level difficulty analysis are supported.
+
+Models evaluated: 12+ models across capability tiers — Claude Opus 4, o3, Gemini 2.5 Pro, DeepSeek-R1 (frontier); GPT-4.1, Claude Sonnet 4, Gemini 2.5 Flash, DeepSeek-V3 (strong); GPT-4o, Mistral Large, Gemma 3 27B (mid); Ministral 3B (baseline).
+
+Results, Insights, and Conclusions
+The benchmark produces a clear performance gradient rather than a floor or ceiling effect, confirming strong discriminatory power across model tiers.
+
+Finding 1: The ToM-order cliff. First- and second-order items are substantially easier than third- and fourth-order items across all models. This reveals a consistent cognitive ceiling where frontier models begin to fail under recursive social reasoning load. The drop-off point varies by model, making this the single most informative signal in the benchmark.
+
+Finding 2: Social cognition is not a single capability. Models that handle belief tracking well may still underperform on pragmatic inference, coalition reasoning, audience adaptation, or negotiation strategy. The Glass Room's six-dimensional evaluation produces a cognitive profile rather than a scalar score — revealing that models have jagged social cognition surfaces, not uniform capability levels.
+
+Finding 3: Enterprise-style tasks probe differently than developmental story tasks. The enterprise modules stress capabilities that matter in real deployments: interpreting indirect language, reasoning about hidden incentives, adapting communication to stakeholder context, and identifying tacit professional norms. This offers a complementary evaluation surface to standard Theory of Mind benchmarks that use child-development-style scenarios.
+
+Finding 4: Procedural generation resists contamination. Because all scenarios are algorithmically generated with randomized parameters, the benchmark avoids the data-contamination problem that plagues fixed-dataset evaluations. No model could have seen these specific scenarios during training.
+
+Organizational Affiliations
+Independent hackathon submission.
+
+References & Citations
+Google DeepMind. Measuring Progress Toward AGI: A Cognitive Framework. 2026.
+Wimmer & Perner, 1983. Beliefs about beliefs: Representation and constraining function of wrong beliefs in young children's understanding of deception.
+Dennett, 1987. The Intentional Stance.
+Grice, 1975. Logic and conversation.
+Clark & Marshall, 1981. Definite reference and mutual knowledge.
+Bell, 1984. Language style as audience design.
+Gamson, 1961. A theory of coalition formation.
+Bicchieri, 2006. The Grammar of Society: The Nature and Dynamics of Social Norms.
+Baron-Cohen, Leslie & Frith, 1985. Does the autistic child have a "theory of mind"?
+Perner & Wimmer, 1985. "John thinks that Mary thinks that…" Attribution of second-order beliefs by 5- to 10-year-old children.
