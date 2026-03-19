@@ -94,7 +94,6 @@ This gradient reveals the **exact cognitive ceiling** where each model's social 
 ### Run the Demo
 
 ```bash
-cd glass_room
 python demo.py
 ```
 
@@ -102,8 +101,9 @@ This generates a complete benchmark run with:
 - A sample scenario with full transcript
 - Questions at each ToM order (1st through 4th)
 - Ground truth with explanations
-- Full benchmark statistics
-- Simulated scoring with cognitive profile
+- **50 unique scenarios** (831 questions) for statistical significance
+- Structural variety: 3–5 agent scenarios, multiple narrator modes, multi-object tracking
+- Full benchmark statistics and simulated scoring with cognitive profile
 
 ### On Kaggle
 
@@ -144,22 +144,21 @@ The benchmark resists training data contamination through:
 ## File Structure
 
 ```
-glass_room/
-├── demo.py                     # Full demonstration runner
-├── README.md                   # This file
-├── data/
-│   ├── glass_room_dataset.json # Full benchmark dataset
-│   └── kaggle_flat_dataset.json# Kaggle SDK-compatible format
+The-Glass-Room/
+├── demo.py                       # Full demonstration runner
+├── README.md                     # This file
+├── glass_room_dataset.json       # Full benchmark dataset (50 scenarios, 831 questions)
+├── kaggle_flat_dataset.json      # Kaggle SDK-compatible flat format
 └── src/
     ├── __init__.py
-    ├── world_model.py          # World generation & data structures
-    ├── belief_engine.py        # Formal recursive belief state tracker
-    ├── scenario_simulator.py   # Goal-driven action generation
-    ├── transcript_generator.py # Natural language transcript production
-    ├── question_generator.py   # Multi-order ToM question generation
-    ├── scoring.py              # Confidence-weighted scoring engine
-    ├── benchmark_runner.py     # Main orchestrator
-    └── kaggle_integration.py   # Kaggle Benchmarks SDK template
+    ├── world_model.py            # World generation & data structures
+    ├── belief_engine.py          # Formal recursive belief state tracker
+    ├── scenario_simulator.py     # Goal-driven action generation
+    ├── transcript_generator.py   # Natural language transcript production
+    ├── question_generator.py     # Multi-order ToM question generation
+    ├── scoring.py                # Confidence-weighted scoring engine
+    ├── benchmark_runner.py       # Main orchestrator
+    └── kaggle_integration.py     # Kaggle Benchmarks SDK template
 ```
 
 ---

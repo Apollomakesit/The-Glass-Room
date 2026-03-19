@@ -122,12 +122,33 @@ class GlassRoomBenchmark:
                                     scenario_num: int) -> Optional[GeneratedScenario]:
         """Generate one complete scenario with transcript and questions."""
         
+        # Vary agent count based on difficulty for structural diversity
+        scenario_rng = random.Random(seed)
+        if difficulty <= 1:
+            num_agents = 3  # Keep easy scenarios simple
+        elif difficulty == 2:
+            num_agents = scenario_rng.choice([3, 3, 4])
+        elif difficulty == 3:
+            num_agents = scenario_rng.choice([3, 4, 4])
+        elif difficulty == 4:
+            num_agents = scenario_rng.choice([3, 4, 4, 5])
+        else:
+            num_agents = scenario_rng.choice([4, 4, 5, 5])
+
+        # Vary object count at higher difficulties for richer belief tracking
+        num_objects = 1 if difficulty <= 2 else scenario_rng.choice([1, 1, 2])
+
+        # Vary narrator mode for surface diversity
+        narrator_mode = scenario_rng.choice(
+            ["omniscient", "omniscient", "observer"]
+        ) if difficulty >= 3 else "omniscient"
+
         # Configure world based on difficulty
         config = WorldConfig(
-            num_agents=3,
+            num_agents=num_agents,
             num_locations=max(4, difficulty + 2),
-            num_objects=1,
-            num_actions=max(5, difficulty * 2 + 2),
+            num_objects=num_objects,
+            num_actions=max(5, difficulty * 2 + 2 + (num_agents - 3)),
             max_tom_order=min(self.max_tom_order, difficulty + 1),
             allow_deception=difficulty >= 2,
             allow_leaving=difficulty >= 3,
@@ -154,7 +175,7 @@ class GlassRoomBenchmark:
         # Generate transcript
         transcript_gen = TranscriptGenerator(
             world["agents"], world["context"], 
-            narrator_mode="omniscient", seed=seed
+            narrator_mode=narrator_mode, seed=seed
         )
         transcript = transcript_gen.generate_full_scenario(
             actions, world["objects"], world["locations"], initial_locations
@@ -194,7 +215,14 @@ class GlassRoomBenchmark:
             transcript=transcript,
             questions=questions,
             ground_truth_snapshot=engine.get_full_state_snapshot(),
-            config={"seed": seed, "difficulty": difficulty, "num_actions": len(actions)},
+            config={
+                "seed": seed, 
+                "difficulty": difficulty, 
+                "num_actions": len(actions),
+                "num_agents": num_agents,
+                "num_objects": num_objects,
+                "narrator_mode": narrator_mode,
+            },
             agent_summary=agent_summary,
         )
     
@@ -353,4 +381,13 @@ CONFIDENCE: [Rate 1-5 how confident you are: 1=guessing, 2=uncertain, 3=moderate
                 1 for q in self.all_questions if q.requires_deception_reasoning
             ),
             "unique_scenario_seeds": len(set(s.config["seed"] for s in self.scenarios)),
+            "scenarios_by_agent_count": dict(Counter(
+                s.config.get("num_agents", 3) for s in self.scenarios
+            )),
+            "scenarios_by_narrator_mode": dict(Counter(
+                s.config.get("narrator_mode", "omniscient") for s in self.scenarios
+            )),
+            "multi_object_scenarios": sum(
+                1 for s in self.scenarios if s.config.get("num_objects", 1) > 1
+            ),
         }

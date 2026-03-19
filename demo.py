@@ -131,8 +131,8 @@ def demo_full_benchmark():
     print("=" * 70)
     
     benchmark = GlassRoomBenchmark(
-        total_scenarios=20,          # 20 scenarios for demo
-        questions_per_scenario=2,
+        total_scenarios=50,          # 50 scenarios for statistical significance
+        questions_per_scenario=3,
         max_tom_order=4,
         seed=42,
     )
@@ -153,14 +153,18 @@ def demo_full_benchmark():
         print(f"    {cat}: {count}")
     print(f"  Questions requiring deception reasoning: {stats['deception_questions']}")
     print(f"  Unique scenario seeds: {stats['unique_scenario_seeds']}")
+    print(f"  Scenarios by agent count: {stats.get('scenarios_by_agent_count', {})}")
+    print(f"  Scenarios by narrator mode: {stats.get('scenarios_by_narrator_mode', {})}")
+    print(f"  Multi-object scenarios: {stats.get('multi_object_scenarios', 0)}")
     
     # Export dataset
-    filepath = benchmark.export_dataset("/home/claude/glass_room/data/glass_room_dataset.json")
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    filepath = benchmark.export_dataset(os.path.join(script_dir, "glass_room_dataset.json"))
     print(f"\n💾 Dataset exported to: {filepath}")
     
     # Export Kaggle format
     kaggle_data = benchmark.export_for_kaggle()
-    kaggle_path = "/home/claude/glass_room/data/kaggle_flat_dataset.json"
+    kaggle_path = os.path.join(script_dir, "kaggle_flat_dataset.json")
     with open(kaggle_path, "w") as f:
         json.dump(kaggle_data, f, indent=2)
     print(f"💾 Kaggle flat dataset exported to: {kaggle_path}")
