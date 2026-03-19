@@ -124,7 +124,7 @@ This generates a complete benchmark run with:
 - A sample scenario with full transcript
 - Questions at each ToM order (1st through 4th)
 - Ground truth with explanations
-- **50 ToM scenarios + 800+ social cognition items = ~1,500 questions total**
+- **50 ToM scenarios + 1,000+ social cognition items = ~1,869 questions total**
 - Structural variety: 3–5 agent scenarios, multiple narrator modes, multi-object tracking
 - Full benchmark statistics and simulated scoring with cognitive profile
 
@@ -139,11 +139,11 @@ This enables measuring whether CoT helps or hurts ToM performance (Moghaddam & H
 
 ### On Kaggle
 
-1. Upload `glass_room/` as a Kaggle Dataset
-2. Create a new notebook from the Benchmarks page
-3. Copy the template from `src/kaggle_integration.py`
-4. Run against available models (Gemini 2.5 Flash/Pro, Claude Sonnet 4, Llama 3.1 70B)
-5. Analyze the cognitive profiles
+1. Create a **Kaggle Dataset** named `the-glass-room` and upload `kaggle_flat_dataset.json`
+2. Open `glass_room_kaggle.ipynb` as a new Kaggle Benchmark notebook
+3. Add the dataset as input (the notebook reads from `/kaggle/input/the-glass-room/`)
+4. Run all cells — the notebook evaluates 8 models across all 1,869 questions
+5. Use `%choose glass_room_social_cognition` to register the benchmark
 
 ---
 
@@ -191,9 +191,9 @@ The benchmark resists training data contamination through:
 The-Glass-Room/
 ├── demo.py                       # Full demonstration runner
 ├── README.md                     # This file
-├── glass_room_dataset.json       # Full benchmark dataset (~1,500 questions)
-├── kaggle_flat_dataset.json      # Kaggle SDK-compatible flat format
-├── glass_room_kaggle.ipynb       # Ready-to-run Kaggle notebook
+├── glass_room_dataset.json       # Full benchmark dataset (~1,869 questions)
+├── kaggle_flat_dataset.json      # Kaggle SDK-compatible flat format (upload this)
+├── glass_room_kaggle.ipynb       # Ready-to-run Kaggle benchmark notebook
 └── src/
     ├── __init__.py
     ├── world_model.py            # World generation & data structures
@@ -205,12 +205,69 @@ The-Glass-Room/
     ├── coalition_dynamics.py     # Organizational coalition dynamics engine
     ├── role_adaptation.py        # Audience-adaptive communication engine
     ├── implicit_social_contracts.py  # Workplace social norms engine
+    ├── negotiation_scenarios.py  # Game-theoretic negotiation engine
     ├── scoring.py                # Confidence-weighted scoring with bootstrap CIs
     ├── adversarial_filter.py     # Surface heuristic detection and filtering
     ├── visualization.py          # Publication-quality result charts
     ├── benchmark_runner.py       # Main orchestrator
-    └── kaggle_integration.py     # Kaggle Benchmarks SDK template
+    └── kaggle_integration.py     # Kaggle Benchmarks SDK integration
 ```
+
+---
+
+## Kaggle Submission Guide
+
+Step-by-step instructions to deploy this benchmark on Kaggle:
+
+### 1. Create the Dataset
+
+1. Go to [kaggle.com/datasets](https://www.kaggle.com/datasets) → **New Dataset**
+2. Name it `the-glass-room`
+3. Upload **only** `kaggle_flat_dataset.json` (the notebook reads from `/kaggle/input/the-glass-room/kaggle_flat_dataset.json`)
+4. Set visibility to **Public**
+5. Click **Create**
+
+### 2. Create the Benchmark Notebook
+
+1. Go to **Benchmarks** on Kaggle (or create a new notebook)
+2. Upload `glass_room_kaggle.ipynb` as the notebook source
+3. Under **Data**, add your `the-glass-room` dataset as input
+4. Set **Accelerator** to None (CPU is sufficient)
+5. Set **Internet** to On (needed for `pip install kaggle-benchmarks`)
+
+### 3. Run the Benchmark
+
+1. Click **Run All** — the notebook will:
+   - Install `kaggle-benchmarks`
+   - Load the 1,869-item dataset
+   - Evaluate 8 models (Gemini 2.5 Pro/Flash, Claude Sonnet 4, GPT-4o, DeepSeek V3, Gemma 3 27B, Mistral Large, Ministral 3B)
+   - Generate visualizations and summary statistics
+2. The final cell (`%choose glass_room_social_cognition`) registers it as a benchmark
+
+### 4. Submit the Writeup
+
+1. Go to the benchmark submission page
+2. Paste the content from `submission/kaggle_writeup_draft.md` (under 1,500 words)
+3. Update the **Results** section with actual numbers from the notebook run
+
+### 5. Files NOT to Upload to Kaggle
+
+These files are development-only and should stay local:
+
+- `Winning the Google DeepMind AGI Cognitive Abilities Hackathon Complete Strategy Guide/` (planning docs)
+- `Winning the DeepMind × Kaggle Social Cognition Benchmark Track.md` (strategy report)
+- `submission/` folder (writeup draft and checklists — paste content, don't upload folder)
+- `src/` folder (generation code — not needed at runtime, the notebook is self-contained)
+- `.venv/` (Python virtual environments)
+
+### What Judges Will See
+
+| Criterion | Weight | What We Provide |
+| --- | --- | --- |
+| Task Quality & Construction | 50% | 6 dimensions, procedural generation, adversarial filtering, formal verification |
+| Writeup | 20% | 1,431-word writeup covering all required sections |
+| Discriminatory Power | 15% | 8-model comparison across 4 capability tiers, ToM order gradient |
+| Community Votes | 15% | Clean notebook with visualizations, public dataset |
 
 ---
 

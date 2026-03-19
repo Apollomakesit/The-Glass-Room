@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.venv-*/
+
+# Strategy & planning docs (not for public submission)
+Winning the Google DeepMind AGI Cognitive Abilities Hackathon Complete Strategy Guide/
+Winning the DeepMind × Kaggle Social Cognition Benchmark Track.md
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated outputs
+*.png
