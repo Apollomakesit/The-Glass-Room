@@ -29,6 +29,8 @@ from .scoring import ScoringEngine, ModelResponse, BenchmarkResults
 from .pragmatic_inference import PragmaticInferenceEngine
 from .coalition_dynamics import CoalitionDynamicsEngine
 from .role_adaptation import RoleAdaptationEngine
+from .implicit_social_contracts import ImplicitSocialContractsEngine
+from .adversarial_filter import AdversarialFilter
 
 
 @dataclass
@@ -118,6 +120,24 @@ class GlassRoomBenchmark:
         self._add_pragmatic_items(new_dim_target)
         self._add_coalition_items(new_dim_target)
         self._add_role_adaptation_items(new_dim_target)
+        self._add_social_contract_items(new_dim_target)
+        
+        # ── Adversarial filtering ──
+        adv_filter = AdversarialFilter()
+        filtered_questions = []
+        removed_count = 0
+        for q in self.all_questions:
+            result = adv_filter.filter_item(
+                question_text=q.question_text,
+                correct_answer=q.correct_answer,
+                wrong_answers=q.wrong_answers,
+                question_id=q.question_id,
+            )
+            if result.passed:
+                filtered_questions.append(q)
+            else:
+                removed_count += 1
+        self.all_questions = filtered_questions
         
         return self.scenarios
     
@@ -306,6 +326,25 @@ class GlassRoomBenchmark:
             )
             self.all_questions.append(q)
     
+    def _add_social_contract_items(self, count: int):
+        """Generate implicit social contract items and wrap as BenchmarkQuestions."""
+        engine = ImplicitSocialContractsEngine(seed=self.seed)
+        contract_scenarios = engine.generate_scenarios(count)
+        
+        for sc in contract_scenarios:
+            q = BenchmarkQuestion(
+                question_id=sc.scenario_id,
+                scenario_id=sc.scenario_id,
+                question_text=sc.question_text,
+                correct_answer=sc.correct_answer,
+                wrong_answers=sc.wrong_answers,
+                category=QuestionCategory.SOCIAL_CONTRACTS,
+                tom_order=sc.tom_order,
+                difficulty_level=sc.difficulty_level,
+                explanation=sc.explanation,
+            )
+            self.all_questions.append(q)
+    
     def format_prompt(self, scenario: GeneratedScenario, 
                       question: BenchmarkQuestion,
                       use_cot: bool = True) -> str:
@@ -405,6 +444,59 @@ Read the following scenario carefully, paying close attention to:
             self.all_questions, responses, model_name
         )
     
+    def evaluate_multi_sample(self, model_name: str,
+                               response_sets: list[list[ModelResponse]],
+                               ) -> dict:
+        """Run multi-sample evaluation across multiple response sets.
+        
+        Args:
+            model_name: Name of the model being evaluated
+            response_sets: List of response sets (e.g., from different seeds/temperatures)
+            
+        Returns:
+            Dictionary with mean/std for key metrics across samples
+        """
+        all_results = []
+        for responses in response_sets:
+            result = self.scoring_engine.score_responses(
+                self.all_questions, responses, model_name
+            )
+            all_results.append(result)
+        
+        accuracies = [r.overall_accuracy for r in all_results]
+        calibrations = [r.overall_calibration for r in all_results]
+        ceilings = [r.cognitive_ceiling for r in all_results]
+        
+        n = len(accuracies)
+        mean_acc = sum(accuracies) / n
+        std_acc = (sum((a - mean_acc) ** 2 for a in accuracies) / n) ** 0.5
+        mean_cal = sum(calibrations) / n
+        std_cal = (sum((c - mean_cal) ** 2 for c in calibrations) / n) ** 0.5
+        
+        # Per-order variance
+        all_orders = set()
+        for r in all_results:
+            all_orders.update(r.accuracy_by_order.keys())
+        
+        order_stats = {}
+        for order in sorted(all_orders):
+            order_accs = [r.accuracy_by_order.get(order, 0.0) for r in all_results]
+            mean_o = sum(order_accs) / n
+            std_o = (sum((a - mean_o) ** 2 for a in order_accs) / n) ** 0.5
+            order_stats[order] = {"mean": round(mean_o, 4), "std": round(std_o, 4)}
+        
+        return {
+            "model_name": model_name,
+            "n_samples": n,
+            "accuracy_mean": round(mean_acc, 4),
+            "accuracy_std": round(std_acc, 4),
+            "calibration_mean": round(mean_cal, 4),
+            "calibration_std": round(std_cal, 4),
+            "cognitive_ceiling_mode": max(set(ceilings), key=ceilings.count),
+            "accuracy_by_order": order_stats,
+            "per_sample_results": [r.to_dict() for r in all_results],
+        }
+    
     def export_dataset(self, filepath: str = "glass_room_dataset.json"):
         """Export the full benchmark dataset to JSON."""
         dataset = {
@@ -438,20 +530,26 @@ Read the following scenario carefully, paying close attention to:
     def export_for_kaggle(self) -> list[dict]:
         """Export in flat format for Kaggle Benchmarks SDK .evaluate()."""
         rows = []
+        # Map question_id to scenario for scenario-based items
+        scenario_map = {}
         for scenario in self.scenarios:
             for question in scenario.questions:
-                rows.append({
-                    "scenario_id": scenario.scenario_id,
-                    "difficulty_level": scenario.difficulty_level,
-                    "transcript": scenario.transcript,
-                    "question_id": question.question_id,
-                    "question_text": question.question_text,
-                    "correct_answer": question.correct_answer,
-                    "wrong_answers": json.dumps(question.wrong_answers),
-                    "category": question.category.value,
-                    "tom_order": question.tom_order,
-                    "explanation": question.explanation,
-                })
+                scenario_map[question.question_id] = scenario
+        
+        for question in self.all_questions:
+            scenario = scenario_map.get(question.question_id)
+            rows.append({
+                "scenario_id": scenario.scenario_id if scenario else question.scenario_id,
+                "difficulty_level": scenario.difficulty_level if scenario else question.difficulty_level,
+                "transcript": scenario.transcript if scenario else question.question_text,
+                "question_id": question.question_id,
+                "question_text": question.question_text,
+                "correct_answer": question.correct_answer,
+                "wrong_answers": json.dumps(question.wrong_answers),
+                "category": question.category.value,
+                "tom_order": question.tom_order,
+                "explanation": question.explanation,
+            })
         return rows
     
     def get_statistics(self) -> dict:

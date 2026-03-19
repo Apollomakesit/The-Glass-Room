@@ -9,7 +9,7 @@
 
 ## What This Benchmark Measures
 
-The Glass Room tests whether language models can truly *reason* about social situations across four complementary dimensions: recursive belief tracking, pragmatic inference, organizational coalition dynamics, and audience-adaptive communication. Unlike existing ToM benchmarks that probe a single skill, this produces a **multi-dimensional cognitive profile** revealing exactly where social reasoning breaks down.
+The Glass Room tests whether language models can truly *reason* about social situations across five complementary dimensions: recursive belief tracking, pragmatic inference, organizational coalition dynamics, audience-adaptive communication, and implicit social contracts. Unlike existing ToM benchmarks that probe a single skill, this produces a **multi-dimensional cognitive profile** revealing exactly where social reasoning breaks down.
 
 ### The Core Innovation
 
@@ -22,14 +22,15 @@ Perception Channels × Action Visibility × Communication Truthfulness
 
 Every question has a mathematically derivable answer, and the scenario space exceeds 10¹² configurations — making training data contamination effectively impossible.
 
-### Four Evaluation Dimensions
+### Five Evaluation Dimensions
 
 | Dimension | What It Tests | Item Count | Source |
 |---|---|---|---|
 | **Recursive Belief Tracking** | 1st–4th order ToM, false beliefs, deception detection, information asymmetry | ~800 | Procedural belief engine |
-| **Pragmatic Inference** | Corporate euphemisms, indirect refusals, escalation signals, strategic omissions | ~280 | Enterprise communication templates |
-| **Coalition Dynamics** | Blocking coalitions, pivotal voters, hidden agendas, coalition fracture prediction | ~300 | Organizational stakeholder scenarios |
-| **Role Adaptation** | Audience-aware register shifting, information selectivity, tone calibration | ~40 | Incident communication scenarios |
+| **Pragmatic Inference** | Corporate euphemisms, indirect refusals, escalation signals, strategic omissions | ~260 | Enterprise communication templates |
+| **Coalition Dynamics** | Blocking coalitions, pivotal voters, hidden agendas, silent resistance, executive override | ~250 | Organizational stakeholder scenarios |
+| **Role Adaptation** | Audience-aware register shifting, information selectivity, tone calibration | ~70 | Incident communication scenarios |
+| **Implicit Social Contracts** | Escalation norms, CC etiquette, meeting protocols, boundary respect | ~190 | Workplace norm templates |
 
 ### What It Tests (Mapped to DeepMind's Cognitive Framework)
 
@@ -43,6 +44,7 @@ Every question has a mathematically derivable answer, and the scenario space exc
 | Pragmatic Inference | Social Skills (cooperation) | 2nd | ~50% accuracy |
 | Coalition Dynamics | Strategic Reasoning | 2nd-3rd | ~45% accuracy |
 | Role Adaptation | Perspective Taking | 2nd | ~60% accuracy |
+| Social Contracts | Social Norms (implicit) | 2nd | ~55% accuracy |
 
 ### Discriminatory Power
 
@@ -85,19 +87,22 @@ This gradient reveals the **exact cognitive ceiling** where each model's social 
          │
          ▼
 ┌─────────────────────┐     ┌─────────────────────────────────────┐
-│ QuestionGenerator   │     │  New Social Cognition Engines       │
+│ QuestionGenerator   │     │  Social Cognition Engines           │
 │ (question_gen.py)   │     │  ├── PragmaticInferenceEngine       │
 │                     │     │  ├── CoalitionDynamicsEngine        │
-│  10 categories,     │     │  └── RoleAdaptationEngine           │
-│  5 difficulty levels│     │                                     │
+│  11 categories,     │     │  ├── RoleAdaptationEngine           │
+│  5 difficulty levels│     │  └── ImplicitSocialContractsEngine  │
 └────────┬────────────┘     └──────────────┬──────────────────────┘
          │                                 │
          └──────────┬──────────────────────┘
                     ▼
-┌─────────────────────┐
-│   ScoringEngine     │ ← Confidence-weighted calibration scoring
-│   (scoring.py)      │    Links Social Cognition with Metacognition
-└─────────────────────┘
+┌─────────────────────┐     ┌─────────────────────────────────────┐
+│   ScoringEngine     │     │  Quality Assurance                  │
+│   (scoring.py)      │     │  ├── AdversarialFilter              │
+│                     │     │  ├── Bootstrap CIs                  │
+│   Confidence-       │     │  └── Multi-sample evaluation        │
+│   weighted scoring  │     │                                     │
+└─────────────────────┘     └─────────────────────────────────────┘
 ```
 
 ---
@@ -114,7 +119,7 @@ This generates a complete benchmark run with:
 - A sample scenario with full transcript
 - Questions at each ToM order (1st through 4th)
 - Ground truth with explanations
-- **50 ToM scenarios + 600+ social cognition items = ~1,400 questions total**
+- **50 ToM scenarios + 800+ social cognition items = ~1,500 questions total**
 - Structural variety: 3–5 agent scenarios, multiple narrator modes, multi-object tracking
 - Full benchmark statistics and simulated scoring with cognitive profile
 
@@ -147,6 +152,7 @@ This enables measuring whether CoT helps or hurts ToM performance (Moghaddam & H
 | Common Ground | Stalnaker (1999) | Information asymmetry via perception channels |
 | Coalition Formation | Gamson (1961) | Multi-stakeholder organizational reasoning |
 | Audience Design | Bell (1984) | Role-adapted communication shifting |
+| Social Contract Theory | Bicchieri (2006) | Implicit workplace norm recognition |
 | Copresence Heuristics | Clark & Marshall (1981) | Visual/auditory/reported channel modeling |
 
 ---
@@ -157,6 +163,7 @@ This enables measuring whether CoT helps or hurts ToM performance (Moghaddam & H
 2. **Pragmatic inference uses templates**: While the variable pools are large, the underlying pragmatic inference structures come from ~13 templates. Real-world pragmatic reasoning is more open-ended.
 3. **Coalition scenarios are simplified**: Real organizational politics involve repeated games, reputation effects, and emotional factors not captured here.
 4. **Single-session only**: No multi-turn or longitudinal social reasoning is tested.
+5. **LLM-as-judge bias**: Open-ended items use an LLM judge, which may introduce systematic biases in scoring. Deterministic fallback partially mitigates this.
 
 ---
 
@@ -178,8 +185,9 @@ The benchmark resists training data contamination through:
 The-Glass-Room/
 ├── demo.py                       # Full demonstration runner
 ├── README.md                     # This file
-├── glass_room_dataset.json       # Full benchmark dataset (~1,400 questions)
+├── glass_room_dataset.json       # Full benchmark dataset (~1,500 questions)
 ├── kaggle_flat_dataset.json      # Kaggle SDK-compatible flat format
+├── glass_room_kaggle.ipynb       # Ready-to-run Kaggle notebook
 └── src/
     ├── __init__.py
     ├── world_model.py            # World generation & data structures
@@ -190,7 +198,10 @@ The-Glass-Room/
     ├── pragmatic_inference.py    # Enterprise pragmatic inference engine
     ├── coalition_dynamics.py     # Organizational coalition dynamics engine
     ├── role_adaptation.py        # Audience-adaptive communication engine
-    ├── scoring.py                # Confidence-weighted scoring engine
+    ├── implicit_social_contracts.py  # Workplace social norms engine
+    ├── scoring.py                # Confidence-weighted scoring with bootstrap CIs
+    ├── adversarial_filter.py     # Surface heuristic detection and filtering
+    ├── visualization.py          # Publication-quality result charts
     ├── benchmark_runner.py       # Main orchestrator
     └── kaggle_integration.py     # Kaggle Benchmarks SDK template
 ```

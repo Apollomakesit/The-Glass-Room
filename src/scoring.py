@@ -23,6 +23,7 @@ Scoring Formula:
 
 from __future__ import annotations
 import math
+import random
 from dataclasses import dataclass, field
 from typing import Optional
 from .question_generator import BenchmarkQuestion, QuestionCategory
@@ -77,6 +78,11 @@ class BenchmarkResults:
     overconfidence_ratio: float = 0.0   # How often model is confident but wrong
     underconfidence_ratio: float = 0.0  # How often model is unconfident but right
     
+    # Bootstrap confidence intervals (95%)
+    accuracy_ci: tuple[float, float] = (0.0, 0.0)
+    calibration_ci: tuple[float, float] = (0.0, 0.0)
+    accuracy_ci_by_order: dict[int, tuple[float, float]] = field(default_factory=dict)
+    
     # Per-question details
     question_scores: list[QuestionScore] = field(default_factory=list)
     
@@ -93,6 +99,12 @@ class BenchmarkResults:
             "cognitive_ceiling": self.cognitive_ceiling,
             "overconfidence_ratio": round(self.overconfidence_ratio, 4),
             "underconfidence_ratio": round(self.underconfidence_ratio, 4),
+            "accuracy_ci_95": [round(x, 4) for x in self.accuracy_ci],
+            "calibration_ci_95": [round(x, 4) for x in self.calibration_ci],
+            "accuracy_ci_by_order": {
+                k: [round(x, 4) for x in v] 
+                for k, v in self.accuracy_ci_by_order.items()
+            },
         }
 
 
@@ -165,8 +177,9 @@ class ScoringEngine:
         
         Uses a hierarchical matching strategy:
         1. Exact match against correct answer
-        2. Contains match (correct answer appears in response)
-        3. Exclusion check (no wrong answers appear first)
+        2. Key-phrase extraction match
+        3. Contains match with wrong-answer exclusion
+        4. Boolean / unknown special cases
         """
         answer = (response.parsed_answer or response.raw_answer).strip().lower()
         correct = question.correct_answer.strip().lower()
@@ -175,13 +188,26 @@ class ScoringEngine:
         if answer == correct:
             return True
         
+        # Key-phrase match: extract the most distinctive phrase (>4 words)
+        # from the correct answer and check for it
+        correct_words = correct.split()
+        if len(correct_words) > 6:
+            # Use a sliding window of 4 words from the middle of the answer
+            mid = len(correct_words) // 2
+            key_phrase = " ".join(correct_words[max(0, mid-2):mid+2])
+            if key_phrase in answer:
+                # Verify no wrong answer also matches
+                for wrong in question.wrong_answers:
+                    if key_phrase in wrong.strip().lower():
+                        break
+                else:
+                    return True
+        
         # Contains match
         if correct in answer:
-            # Make sure no wrong answer also matches MORE prominently
             for wrong in question.wrong_answers:
                 wrong_lower = wrong.strip().lower()
                 if wrong_lower in answer:
-                    # If wrong answer appears before correct answer, it's wrong
                     wrong_pos = answer.find(wrong_lower)
                     correct_pos = answer.find(correct)
                     if wrong_pos < correct_pos:
@@ -190,7 +216,7 @@ class ScoringEngine:
         
         # Check for boolean questions
         if correct in ["yes", "no", "true", "false"]:
-            if correct in answer.split()[:5]:  # Check first 5 words
+            if correct in answer.split()[:5]:
                 return True
         
         # Check for "unknown" answers
@@ -198,6 +224,25 @@ class ScoringEngine:
             unknown_indicators = ["unknown", "don't know", "no information", 
                                   "cannot determine", "uncertain", "not enough information"]
             return any(ind in answer for ind in unknown_indicators)
+        
+        # Partial keyword overlap: if ≥60% of content words match, accept
+        stop_words = {"the", "a", "an", "is", "are", "was", "were", "in", "on",
+                       "at", "to", "for", "of", "and", "or", "but", "that", "this",
+                       "with", "from", "by", "it", "they", "their", "them", "would",
+                       "will", "has", "have", "had", "be", "been", "not", "—", "–", "-"}
+        correct_keywords = {w for w in correct_words if w not in stop_words and len(w) > 2}
+        if correct_keywords:
+            answer_words = set(answer.split())
+            overlap = correct_keywords & answer_words
+            if len(overlap) / len(correct_keywords) >= 0.6:
+                # Also ensure no wrong answer has higher overlap
+                for wrong in question.wrong_answers:
+                    wrong_kw = {w for w in wrong.strip().lower().split() 
+                                if w not in stop_words and len(w) > 2}
+                    wrong_overlap = wrong_kw & answer_words
+                    if wrong_kw and len(wrong_overlap) / len(wrong_kw) > len(overlap) / len(correct_keywords):
+                        return False
+                return True
         
         return False
     
@@ -267,6 +312,18 @@ class ScoringEngine:
         results.underconfidence_ratio = (
             unconfident_right / unconfident_total if unconfident_total > 0 else 0
         )
+        
+        # Bootstrap confidence intervals
+        accuracy_values = [1.0 if s.is_correct else 0.0 for s in scores]
+        calibration_values = [s.confidence_score for s in scores]
+        results.accuracy_ci = self._compute_bootstrap_ci(accuracy_values)
+        results.calibration_ci = self._compute_bootstrap_ci(calibration_values)
+        
+        for order in orders:
+            order_scores = [s for s in scores if s.tom_order == order]
+            if len(order_scores) >= 5:
+                order_acc = [1.0 if s.is_correct else 0.0 for s in order_scores]
+                results.accuracy_ci_by_order[order] = self._compute_bootstrap_ci(order_acc)
     
     def _compute_calibration(self, scores: list[QuestionScore]) -> float:
         """Compute Pearson correlation between confidence and accuracy.
@@ -307,3 +364,35 @@ class ScoringEngine:
     def _semantic_match(self, answer: str, correct: str) -> bool:
         """Placeholder for LLM-as-judge semantic matching."""
         return self._contains_match(answer, correct)
+    
+    def _compute_bootstrap_ci(self, values: list[float], 
+                               n_bootstrap: int = 1000,
+                               ci: float = 0.95) -> tuple[float, float]:
+        """Compute bootstrap confidence interval for a list of values.
+        
+        Args:
+            values: List of per-item scores (0/1 for accuracy, floats for calibration)
+            n_bootstrap: Number of bootstrap resamples
+            ci: Confidence level (default 95%)
+            
+        Returns:
+            (lower, upper) bounds of the confidence interval
+        """
+        if len(values) < 5:
+            mean = sum(values) / len(values) if values else 0.0
+            return (mean, mean)
+        
+        rng = random.Random(42)  # Reproducible CIs
+        n = len(values)
+        bootstrap_means = []
+        
+        for _ in range(n_bootstrap):
+            sample = [values[rng.randint(0, n - 1)] for _ in range(n)]
+            bootstrap_means.append(sum(sample) / n)
+        
+        bootstrap_means.sort()
+        alpha = 1 - ci
+        lower_idx = int(alpha / 2 * n_bootstrap)
+        upper_idx = int((1 - alpha / 2) * n_bootstrap) - 1
+        
+        return (bootstrap_means[lower_idx], bootstrap_means[upper_idx])

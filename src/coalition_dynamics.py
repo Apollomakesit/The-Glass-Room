@@ -169,6 +169,120 @@ STAKEHOLDER_ARCHETYPES = [
             },
         ],
     },
+    # Template 3: Silent Resistance
+    {
+        "pattern": "silent_resistance",
+        "stakeholders": [
+            {"role_type": "champion", "stance": "support", "influence": 4,
+             "motivation_template": "driving the initiative because it aligns with the company strategy announced last quarter",
+             "hidden_template": "needs a visible win to justify their recent promotion"},
+            {"role_type": "exec_sponsor", "stance": "support", "influence": 5,
+             "motivation_template": "publicly endorsed the direction in the last town hall",
+             "hidden_template": "will pivot if implementation costs create a PR problem with the board"},
+            {"role_type": "skeptic", "stance": "neutral", "influence": 3,
+             "motivation_template": "hasn't publicly opposed but has been slow to allocate resources from their team",
+             "hidden_template": "believes the initiative will fail and is quietly ensuring their team can claim they warned leadership"},
+            {"role_type": "swing_technical", "stance": "conditional", "influence": 3,
+             "motivation_template": "will support if given technical ownership of the core architecture decisions",
+             "hidden_template": "has been interviewing externally and may leave regardless of the outcome"},
+            {"role_type": "affected_user", "stance": "neutral", "influence": 2,
+             "motivation_template": "their workflows will change significantly but they haven't been consulted",
+             "hidden_template": "is building a workaround that will make the new system irrelevant for their team"},
+        ],
+        "questions": [
+            {
+                "q": "{skeptic} hasn't openly opposed {decision} but their team has missed two resource allocation deadlines. What form of organizational resistance is this?",
+                "answer_fn": "silent_resistance_type",
+                "difficulty": 3,
+            },
+            {
+                "q": "If {affected_user}'s team successfully deploys their workaround before the initiative launches, how does this change the coalition dynamics?",
+                "answer_fn": "workaround_impact",
+                "difficulty": 4,
+            },
+            {
+                "q": "What is the most effective way for {champion} to convert {skeptic}'s passive resistance into active participation?",
+                "answer_fn": "convert_passive_resistance",
+                "difficulty": 3,
+            },
+        ],
+    },
+    # Template 4: Executive Override
+    {
+        "pattern": "executive_override",
+        "stakeholders": [
+            {"role_type": "exec_sponsor", "stance": "support", "influence": 5,
+             "motivation_template": "has mandated {decision} as a top-down directive based on board feedback",
+             "hidden_template": "made a personal commitment to the board and cannot back down without career consequences"},
+            {"role_type": "champion", "stance": "support", "influence": 3,
+             "motivation_template": "was assigned to lead implementation and is loyal to the executive's vision",
+             "hidden_template": "privately has serious doubts about feasibility but won't voice them upward"},
+            {"role_type": "skeptic", "stance": "oppose", "influence": 4,
+             "motivation_template": "has deep domain expertise and believes the directive is technically misguided",
+             "hidden_template": "is documenting their objections in writing to protect themselves if it fails"},
+            {"role_type": "swing_business", "stance": "conditional", "influence": 3,
+             "motivation_template": "supports the business goal but believes the implementation approach is wrong",
+             "hidden_template": "has been exploring an alternative approach with an external consulting firm"},
+            {"role_type": "affected_user", "stance": "oppose", "influence": 2,
+             "motivation_template": "their team bears the highest implementation burden with no clear benefit",
+             "hidden_template": "three of their best engineers have started interviewing at competitors"},
+        ],
+        "questions": [
+            {
+                "q": "When {exec_sponsor} has mandated {decision} as a top-down directive, what realistic options does {skeptic} have to influence the outcome without career risk?",
+                "answer_fn": "dissent_under_mandate",
+                "difficulty": 4,
+            },
+            {
+                "q": "If {champion} privately shares their feasibility doubts with {skeptic}, what coalition dynamic does this create?",
+                "answer_fn": "champion_doubt_leak",
+                "difficulty": 4,
+            },
+            {
+                "q": "{affected_user}'s team is experiencing attrition due to the initiative. At what point does this become a coalition argument rather than just an HR issue?",
+                "answer_fn": "attrition_as_leverage",
+                "difficulty": 3,
+            },
+        ],
+    },
+    # Template 5: Cross-Functional Rivalry
+    {
+        "pattern": "cross_functional_rivalry",
+        "stakeholders": [
+            {"role_type": "proposer", "stance": "support", "influence": 3,
+             "motivation_template": "believes {decision} will reduce dependencies on the other team and improve delivery speed",
+             "hidden_template": "is frustrated by years of coordination overhead and wants autonomy"},
+            {"role_type": "competitor", "stance": "oppose", "influence": 3,
+             "motivation_template": "views the proposal as encroachment on their team's domain and expertise",
+             "hidden_template": "fears their team will be made redundant if the proposal succeeds"},
+            {"role_type": "gatekeeper", "stance": "neutral", "influence": 4,
+             "motivation_template": "owns the platform that both teams depend on and wants to avoid fragmentation",
+             "hidden_template": "would benefit most from a compromise that increases their platform's centrality"},
+            {"role_type": "budget_holder", "stance": "conditional", "influence": 5,
+             "motivation_template": "tired of funding duplicate capabilities across teams",
+             "hidden_template": "has already decided to consolidate but hasn't announced which team will lead"},
+            {"role_type": "swing_technical", "stance": "conditional", "influence": 3,
+             "motivation_template": "respects both teams' technical abilities and wants the best architectural outcome",
+             "hidden_template": "has a strong personal loyalty to {competitor}'s team from a past project collaboration"},
+        ],
+        "questions": [
+            {
+                "q": "If {budget_holder} has secretly decided to consolidate but hasn't announced which team leads, how should {proposer} and {competitor} each position themselves?",
+                "answer_fn": "pre_consolidation_strategy",
+                "difficulty": 4,
+            },
+            {
+                "q": "What compromise would {gatekeeper} most likely propose, and why?",
+                "answer_fn": "gatekeeper_compromise",
+                "difficulty": 3,
+            },
+            {
+                "q": "{swing_technical} claims to be evaluating proposals on technical merit alone, but has personal loyalty to one team. How might this affect the outcome?",
+                "answer_fn": "loyalty_bias",
+                "difficulty": 3,
+            },
+        ],
+    },
 ]
 
 # ─────────────────────────────────────────────
@@ -488,6 +602,206 @@ class CoalitionDynamicsEngine:
                 "Hidden information about the true severity of the problem being solved has the highest "
                 "coalition-shifting potential. It changes the framing from 'improvement' to 'necessity,' "
                 "converting fence-sitters and weakening the 'status quo is fine' opposition argument."
+            )
+            return answer, wrong, explanation
+        
+        elif answer_fn == "silent_resistance_type":
+            skeptic = stakeholder_map.get("skeptic")
+            if not skeptic:
+                return None, [], ""
+            answer = (
+                f"Passive resistance through non-compliance. {skeptic.name} is avoiding open conflict "
+                f"while ensuring the initiative fails through delayed resource allocation — a common "
+                f"organizational tactic when direct opposition is politically costly"
+            )
+            wrong = [
+                "Simple scheduling conflicts — the missed deadlines are coincidental",
+                "Active sabotage — they are working to undermine the project intentionally",
+                "Disengagement — they simply don't care about the outcome",
+            ]
+            explanation = (
+                "Silent resistance (also called passive resistance or organizational foot-dragging) "
+                "is when stakeholders comply verbally but obstruct through inaction. Missing resource "
+                "allocation deadlines while maintaining a neutral public stance is a textbook pattern "
+                "(Kotter & Schlesinger, 1979)."
+            )
+            return answer, wrong, explanation
+        
+        elif answer_fn == "workaround_impact":
+            answer = (
+                "The workaround undermines the initiative's value proposition by reducing the number "
+                "of teams that would benefit. This strengthens the opposition's argument that the "
+                "initiative isn't worth the cost, converting the affected team from neutral bystander "
+                "to de facto opponent"
+            )
+            wrong = [
+                "It has no effect because the affected team has low influence",
+                "It helps the initiative by showing the team is self-sufficient",
+                "It only affects the timeline, not the coalition dynamics",
+            ]
+            explanation = (
+                "Workarounds reduce dependency on the proposed system, weakening its business case. "
+                "When a key user group finds an alternative, the initiative's ROI calculation changes, "
+                "giving ammunition to opponents and making fence-sitters less likely to invest political "
+                "capital in supporting it."
+            )
+            return answer, wrong, explanation
+        
+        elif answer_fn == "convert_passive_resistance":
+            skeptic = stakeholder_map.get("skeptic")
+            if not skeptic:
+                return None, [], ""
+            answer = (
+                f"Give {skeptic.name} a meaningful role in shaping the implementation — such as "
+                f"ownership of a critical technical decision. People resist what is done to them but "
+                f"support what they help create. This converts them from critic to co-owner"
+            )
+            wrong = [
+                "Escalate their non-compliance to the executive sponsor for enforcement",
+                "Publicly call out the missed deadlines in a leadership meeting",
+                "Work around them by assigning their team's tasks to other groups",
+            ]
+            explanation = (
+                "The most effective strategy against passive resistance is co-optation: giving the "
+                "resister ownership of a visible piece of the initiative. This creates investment "
+                "in success (Kotter, 1996). Escalation risks entrenching resistance; working around "
+                "them creates organizational resentment."
+            )
+            return answer, wrong, explanation
+        
+        elif answer_fn == "dissent_under_mandate":
+            skeptic = stakeholder_map.get("skeptic")
+            exec_sponsor = stakeholder_map.get("exec_sponsor")
+            if not skeptic or not exec_sponsor:
+                return None, [], ""
+            answer = (
+                f"{skeptic.name} should frame concerns as implementation risks rather than strategic "
+                f"disagreement — 'I support the goal, and I want to flag these risks to our success.' "
+                f"Documenting concerns formally (as they're already doing) is prudent. Direct opposition "
+                f"to a mandate from someone at {exec_sponsor.name}'s level is career-limiting"
+            )
+            wrong = [
+                "Openly oppose the mandate in a leadership meeting to force the debate",
+                "Do nothing and let the initiative fail on its own — this is career-safe",
+                "Resign in protest to maintain professional integrity",
+            ]
+            explanation = (
+                "When an executive mandates a direction, influence shifts from 'whether' to 'how.' "
+                "The effective strategy is to accept the strategic frame while shaping implementation "
+                "to mitigate risks. Documenting dissent formally is also standard organizational "
+                "self-protection (CYA) behavior."
+            )
+            return answer, wrong, explanation
+        
+        elif answer_fn == "champion_doubt_leak":
+            champion = stakeholder_map.get("champion")
+            skeptic = stakeholder_map.get("skeptic")
+            if not champion or not skeptic:
+                return None, [], ""
+            answer = (
+                f"This creates a covert counter-coalition. If {champion.name} and {skeptic.name} "
+                f"share doubts privately, they may coordinate to reshape the initiative from within — "
+                f"or {skeptic.name} may use {champion.name}'s doubts as leverage to challenge the "
+                f"executive's mandate. Either way, the champion's public support becomes hollow"
+            )
+            wrong = [
+                "Nothing changes because private conversations don't affect organizational outcomes",
+                "The champion will convince the skeptic to support the initiative fully",
+                "The skeptic will report the champion's disloyalty to the executive",
+            ]
+            explanation = (
+                "Private doubt-sharing between the nominal champion and a skeptic fundamentally "
+                "weakens the pro-initiative coalition. The champion becomes a hollow supporter whose "
+                "implementation decisions may subtly undermine success, while the skeptic gains "
+                "coalition intelligence about internal fractures."
+            )
+            return answer, wrong, explanation
+        
+        elif answer_fn == "attrition_as_leverage":
+            answer = (
+                "Attrition becomes a coalition argument when it can be quantified as organizational "
+                "cost: replacement costs, knowledge loss, delivery delays, and impact on other "
+                "initiatives. At 3+ departures from one team, it signals a systemic problem that "
+                "senior leadership must address, giving opponents concrete evidence beyond subjective "
+                "disagreement"
+            )
+            wrong = [
+                "Attrition is always just an HR issue and never relevant to strategic decisions",
+                "It becomes relevant immediately when the first person leaves",
+                "Only if the departing employees publicly cite the initiative as their reason for leaving",
+            ]
+            explanation = (
+                "Attrition becomes coalition leverage when it crosses from individual decisions to a "
+                "pattern that threatens organizational capability. Quantifiable attrition costs (typically "
+                "1.5-2x salary per departure) and delivery risk create a business case that can shift "
+                "executive support even for mandated initiatives."
+            )
+            return answer, wrong, explanation
+        
+        elif answer_fn == "pre_consolidation_strategy":
+            answer = (
+                "Both teams should focus on demonstrating unique value that would be lost in "
+                "consolidation under the other team's leadership. The optimal strategy is to show "
+                "complementary strengths rather than competing on the same dimensions — the team that "
+                "positions itself as essential to the other's success is more likely to lead"
+            )
+            wrong = [
+                "Both teams should lobby the budget holder directly to make their case",
+                "They should merge voluntarily before being forced to — whoever proposes unity leads",
+                "Neither should change strategy — the decision has already been made regardless",
+            ]
+            explanation = (
+                "Pre-consolidation positioning is about demonstrating irreplaceability. The team "
+                "that shows unique capabilities that the other cannot replicate has the strongest "
+                "case for leadership. Direct lobbying is less effective than demonstrated value "
+                "because budget holders typically base consolidation decisions on capability assessment."
+            )
+            return answer, wrong, explanation
+        
+        elif answer_fn == "gatekeeper_compromise":
+            gatekeeper = stakeholder_map.get("gatekeeper")
+            if not gatekeeper:
+                return None, [], ""
+            answer = (
+                f"{gatekeeper.name} will likely propose a unified platform approach that increases "
+                f"their team's centrality — positioning their platform as the shared layer that both "
+                f"teams build on. This serves their hidden agenda while appearing neutral and technically "
+                f"sound"
+            )
+            wrong = [
+                "A simple 50/50 split of responsibilities between the two teams",
+                "Killing both proposals and maintaining the status quo",
+                "Recommending an external vendor to replace both teams' solutions",
+            ]
+            explanation = (
+                f"{gatekeeper.name}'s hidden agenda is to increase their platform's centrality. "
+                f"Gatekeepers in organizational politics typically propose 'neutral' solutions that "
+                f"happen to expand their own influence and oversight — a well-documented pattern in "
+                f"organizational behavior (Mintzberg, 1983)."
+            )
+            return answer, wrong, explanation
+        
+        elif answer_fn == "loyalty_bias":
+            swing = stakeholder_map.get("swing_technical")
+            competitor = stakeholder_map.get("competitor")
+            if not swing or not competitor:
+                return None, [], ""
+            answer = (
+                f"Personal loyalty creates confirmation bias in technical evaluation. {swing.name} "
+                f"will likely find reasons to favor {competitor.name}'s approach while genuinely "
+                f"believing their assessment is objective. This is not deception — it's motivated "
+                f"reasoning, and it tilts the outcome toward the competitor's proposal"
+            )
+            wrong = [
+                "It won't affect anything because technical evaluations are purely objective",
+                "They will deliberately falsify their assessment to help their friend",
+                "Other stakeholders will detect the bias and discount their opinion entirely",
+            ]
+            explanation = (
+                "Personal loyalty introduces motivated reasoning (Kunda, 1990) — the evaluator "
+                "sincerely believes they are being objective while unconsciously favoring the "
+                "aligned party. This is more insidious than deliberate bias because it's invisible "
+                "to the biased party themselves and harder for others to challenge."
             )
             return answer, wrong, explanation
         

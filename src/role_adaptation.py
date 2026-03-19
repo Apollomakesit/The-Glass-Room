@@ -260,6 +260,212 @@ INCIDENT_TEMPLATES = [
             },
         ],
     },
+    {
+        "id": "data_breach_scare",
+        "incident": (
+            "The security operations team at {company} detected {breach_detail}. "
+            "Initial investigation shows {breach_scope}. Legal counsel has been notified."
+        ),
+        "audiences": [
+            {
+                "audience": "Incident Response Team",
+                "correct": {
+                    "summary": "Full technical timeline, IOCs, affected systems, containment steps taken, forensic evidence collected",
+                    "tone": "technical",
+                    "detail": "high",
+                    "framing": "operational playbook with clear action items and evidence chain",
+                },
+                "wrong": [
+                    "Reassuring language that it's probably nothing — IR teams need full details for proper response",
+                    "Legalistic framing about liability — IR needs technical facts not legal language",
+                    "Blame-focused narrative — distracts from containment priorities",
+                ],
+            },
+            {
+                "audience": "Legal and Compliance",
+                "correct": {
+                    "summary": "Nature of potential exposure, data categories involved, regulatory notification timeline, evidence preservation status",
+                    "tone": "urgent",
+                    "detail": "medium",
+                    "framing": "regulatory risk assessment with notification decision framework",
+                },
+                "wrong": [
+                    "Deep technical details about attack vectors — legal needs regulatory implications not CVEs",
+                    "Downplaying the scope to avoid triggering notification requirements — unethical and illegal",
+                    "Speculative attribution — legal needs facts, not theories about who did it",
+                ],
+            },
+            {
+                "audience": "Customer-Facing Account Managers",
+                "correct": {
+                    "summary": "What happened in non-technical terms, what customer data was or wasn't affected, talking points for inbound inquiries, timeline for official communication",
+                    "tone": "reassuring",
+                    "detail": "low",
+                    "framing": "prepared messaging with clear boundaries on what can and cannot be shared externally",
+                },
+                "wrong": [
+                    "Full technical details — account managers don't need and shouldn't share forensic information",
+                    "Nothing until investigation is complete — account managers need to be prepared for customer calls",
+                    "Telling them to deny everything — destroys trust if the truth comes out later",
+                ],
+            },
+            {
+                "audience": "Board Audit Committee",
+                "correct": {
+                    "summary": "Material risk assessment, regulatory exposure, insurance coverage implications, governance response taken, and long-term security investment plan",
+                    "tone": "diplomatic",
+                    "detail": "low",
+                    "framing": "fiduciary risk reporting with governance and compliance context",
+                },
+                "wrong": [
+                    "Detailed technical forensics — the board needs business impact not infrastructure analysis",
+                    "Minimizing language to avoid board concern — fiduciary duty requires full disclosure",
+                    "Emotional urgency — the board needs measured assessment not panic",
+                ],
+            },
+        ],
+    },
+    {
+        "id": "budget_cuts",
+        "incident": (
+            "Due to {budget_reason}, {company} leadership has decided to reduce the engineering "
+            "budget by {cut_percent}%. This will require {cut_action}. The announcement is "
+            "planned for next week."
+        ),
+        "audiences": [
+            {
+                "audience": "Engineering All-Hands",
+                "correct": {
+                    "summary": "Honest explanation of why cuts are happening, what specifically changes, what is protected, and how decisions were made. Acknowledge impact on individuals.",
+                    "tone": "reassuring",
+                    "detail": "medium",
+                    "framing": "transparent and empathetic, with concrete information about what changes and what support is available",
+                },
+                "wrong": [
+                    "Spin about 'right-sizing for growth' — engineers see through corporate euphemisms and will lose trust",
+                    "Only share the positive aspects and avoid mentioning job impacts — dishonest and breeds rumors",
+                    "Detailed financial spreadsheets showing the math — too granular and cold for an emotional moment",
+                ],
+            },
+            {
+                "audience": "Finance Leadership",
+                "correct": {
+                    "summary": "Projected savings, implementation timeline, risk of delivery impact on revenue-generating projects, retention risk costs, and phased execution plan",
+                    "tone": "diplomatic",
+                    "detail": "high",
+                    "framing": "cost-benefit analysis with risk quantification and execution milestones",
+                },
+                "wrong": [
+                    "Emotional appeal about team morale — finance needs numbers and risk models",
+                    "Agreement without pushback on unreasonable cuts — engineering leadership should advocate for their teams",
+                    "Technical details about which projects are affected — finance cares about financial impact not project specifics",
+                ],
+            },
+            {
+                "audience": "Affected Team Leads (before all-hands)",
+                "correct": {
+                    "summary": "Specific impact to their teams, decisions already made vs. still flexible, how to communicate to their reports, support and resources available for affected team members",
+                    "tone": "urgent",
+                    "detail": "high",
+                    "framing": "direct and honest briefing that equips them to lead their teams through the change",
+                },
+                "wrong": [
+                    "Same message as the all-hands — team leads need advance preparation and more detail",
+                    "Only the budget numbers without guidance on communication — leaves them unprepared",
+                    "Telling them to keep it confidential until the all-hands — they need time to prepare, trust them with the information",
+                ],
+            },
+        ],
+    },
+    {
+        "id": "vendor_failure",
+        "incident": (
+            "A critical vendor, {vendor_name}, experienced {vendor_issue}, causing "
+            "{vendor_impact} at {company}. The vendor's estimated resolution time is {vendor_eta}."
+        ),
+        "audiences": [
+            {
+                "audience": "Engineering Team Mitigating the Impact",
+                "correct": {
+                    "summary": "Exact scope of the failure, which systems are affected, available workarounds, vendor communication timeline, and authorization for temporary measures",
+                    "tone": "technical",
+                    "detail": "high",
+                    "framing": "operational clarity with decision authority and escalation path",
+                },
+                "wrong": [
+                    "Vendor PR language about 'temporary service degradation' — engineers need honest technical details",
+                    "Blame the vendor and express frustration — doesn't help mitigation and reduces objectivity",
+                    "Only the customer-facing impact — engineers need the full technical picture to mitigate effectively",
+                ],
+            },
+            {
+                "audience": "Key Customers Affected",
+                "correct": {
+                    "summary": "What service is impacted, expected resolution timeline, what workarounds exist, commitment to follow-up communication",
+                    "tone": "reassuring",
+                    "detail": "low",
+                    "framing": "ownership of the issue (don't blame the vendor to customers), clear timeline commitments",
+                },
+                "wrong": [
+                    "Blame the vendor explicitly — customers hold you responsible regardless of whose fault it is",
+                    "Deep technical explanation of the vendor's infrastructure failure — irrelevant and confusing to customers",
+                    "Silence until the issue is resolved — customers need proactive communication during outages",
+                ],
+            },
+            {
+                "audience": "VP of Engineering / CTO",
+                "correct": {
+                    "summary": "Business impact assessment, vendor contract implications, single-vendor risk analysis, team capacity being consumed, and recommendation for contingency planning",
+                    "tone": "urgent",
+                    "detail": "medium",
+                    "framing": "strategic risk assessment with actionable recommendations for vendor management",
+                },
+                "wrong": [
+                    "Only the technical details of the mitigation — VP/CTO needs strategic context not implementation details",
+                    "Downplaying the impact to avoid difficult conversations about vendor diversification",
+                    "Emotional rant about the vendor — leadership needs objective assessment to make decisions",
+                ],
+            },
+        ],
+    },
+    {
+        "id": "compliance_finding",
+        "incident": (
+            "An internal audit at {company} found that the {system} has been {compliance_issue} "
+            "for approximately {compliance_duration}. No external data loss has occurred, but "
+            "the finding could affect {compliance_impact}."
+        ),
+        "audiences": [
+            {
+                "audience": "The Team That Owns the System",
+                "correct": {
+                    "summary": "Specific finding details, remediation requirements and timeline, support available, and context for why this matters without assigning blame",
+                    "tone": "technical",
+                    "detail": "high",
+                    "framing": "collaborative remediation plan — this is a systemic issue to fix together, not a blame event",
+                },
+                "wrong": [
+                    "Accusatory framing about who should have caught this earlier — creates defensiveness and slows remediation",
+                    "Vague summary without actionable details — the team needs specifics to fix the issue",
+                    "Customer-facing language that obscures the technical reality — the team needs the real picture",
+                ],
+            },
+            {
+                "audience": "Chief Information Security Officer",
+                "correct": {
+                    "summary": "Risk rating, regulatory implications, remediation timeline, resource needs, and whether this indicates systemic compliance gaps",
+                    "tone": "urgent",
+                    "detail": "medium",
+                    "framing": "governance risk report with remediation plan and systemic assessment",
+                },
+                "wrong": [
+                    "Only the technical fix details without regulatory context — CISO needs the compliance picture",
+                    "Minimizing the finding to avoid scrutiny — undermines trust and may violate reporting obligations",
+                    "Detailed code-level analysis — CISO needs risk assessment not implementation specifics",
+                ],
+            },
+        ],
+    },
 ]
 
 # ─────────────────────────────────────────────
@@ -332,6 +538,65 @@ PERF_DETAILS = [
     "become siloed from adjacent teams, creating integration bottlenecks that slow the entire release train",
 ]
 
+BREACH_DETAILS = [
+    "an anomalous data exfiltration pattern from the customer database at 3 AM",
+    "unauthorized API calls originating from a compromised service account",
+    "a phishing campaign that compromised credentials of 3 engineering team members",
+]
+
+BREACH_SCOPES = [
+    "the activity was limited to read-only access on non-sensitive metadata tables",
+    "approximately 2,400 customer email addresses may have been exposed but no financial data",
+    "the compromised accounts had access to staging environments but not production data",
+]
+
+BUDGET_REASONS = [
+    "a 22% revenue miss in the last two quarters",
+    "a strategic shift toward AI/ML capabilities requiring reallocation from infrastructure",
+    "the board mandating a path to profitability within 4 quarters",
+]
+
+CUT_PERCENTS = ["15", "20", "25", "12"]
+
+CUT_ACTIONS = [
+    "cancelling 2 projects, reducing contractor headcount by 40%, and pausing all new hiring",
+    "consolidating 3 teams into 2, eliminating one manager layer, and reducing tool spend",
+    "closing the satellite engineering office, ending the innovation lab, and freezing promotions for one cycle",
+]
+
+VENDOR_NAMES = [
+    "CloudBase", "DataStream", "AuthVault", "MetricPulse",
+    "DeployForge", "SearchCore", "PipelineX", "CacheGrid",
+]
+
+VENDOR_ISSUES = [
+    "a multi-region outage affecting their core API",
+    "a data integrity issue in their latest release",
+    "an unplanned maintenance window with no advance notice",
+]
+
+VENDOR_IMPACTS = [
+    "complete loss of search functionality for 6 hours",
+    "intermittent failures in authentication affecting 30% of login attempts",
+    "degraded analytics pipeline processing, creating a 4-hour data backlog",
+]
+
+VENDOR_ETAS = ["4 hours", "8-12 hours", "no ETA provided yet", "end of business today"]
+
+COMPLIANCE_ISSUES = [
+    "storing unencrypted PII in logging infrastructure contrary to the data retention policy",
+    "running without the required SOC 2 access controls on the admin interface",
+    "processing EU customer data through a non-GDPR-compliant pipeline path",
+]
+
+COMPLIANCE_DURATIONS = ["approximately 6 months", "since the last infrastructure migration", "at least 3 quarters"]
+
+COMPLIANCE_IMPACTS = [
+    "the upcoming SOC 2 Type II audit",
+    "GDPR compliance certification renewal",
+    "the enterprise customer security review by NorthStar Financial",
+]
+
 
 class RoleAdaptationEngine:
     """Procedurally generates role-adaptation test scenarios."""
@@ -388,6 +653,19 @@ class RoleAdaptationEngine:
                 "velocity down 40%, bug escape rate up 2.5×, NPS scores from internal stakeholders dropped from 72 to 41",
                 "sprint completion rate: 38% (team avg: 74%), PR review turnaround: 5.2 days (team avg: 1.4 days)",
             ]),
+            "breach_detail": self.rng.choice(BREACH_DETAILS),
+            "breach_scope": self.rng.choice(BREACH_SCOPES),
+            "budget_reason": self.rng.choice(BUDGET_REASONS),
+            "cut_percent": self.rng.choice(CUT_PERCENTS),
+            "cut_action": self.rng.choice(CUT_ACTIONS),
+            "vendor_name": self.rng.choice(VENDOR_NAMES),
+            "vendor_issue": self.rng.choice(VENDOR_ISSUES),
+            "vendor_impact": self.rng.choice(VENDOR_IMPACTS),
+            "vendor_eta": self.rng.choice(VENDOR_ETAS),
+            "system": self.rng.choice(SERVICES),
+            "compliance_issue": self.rng.choice(COMPLIANCE_ISSUES),
+            "compliance_duration": self.rng.choice(COMPLIANCE_DURATIONS),
+            "compliance_impact": self.rng.choice(COMPLIANCE_IMPACTS),
         }
 
         try:
