@@ -1,6 +1,6 @@
 # 🧊 The Glass Room
 
-**Comprehensive Social Cognition Benchmark for Measuring AGI**
+## Comprehensive Social Cognition Benchmark for Measuring AGI
 
 > Designed for the Google DeepMind × Kaggle "Measuring Progress Toward AGI" Hackathon (March 2026)  
 > Track: **Social Cognition** | Prize Pool: **$200,000**
@@ -15,7 +15,7 @@ The Glass Room tests whether language models can truly *reason* about social sit
 
 Unlike existing Theory of Mind benchmarks (ToMi, BigToM, FANToM) that use fixed story templates, The Glass Room uses a **procedural logic engine** that generates provably correct ground truth from first principles:
 
-```
+```text
 Perception Channels × Action Visibility × Communication Truthfulness
 → Formally Verifiable Belief States at Any Depth
 ```
@@ -25,7 +25,7 @@ Every question has a mathematically derivable answer, and the scenario space exc
 ### Six Evaluation Dimensions
 
 | Dimension | What It Tests | Item Count | Source |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Recursive Belief Tracking** | 1st–4th order ToM, false beliefs, deception detection, information asymmetry | ~800 | Procedural belief engine |
 | **Pragmatic Inference** | Corporate euphemisms, indirect refusals, escalation signals, strategic omissions | ~266 | Enterprise communication templates |
 | **Coalition Dynamics** | Blocking coalitions, pivotal voters, hidden agendas, silent resistance, executive override | ~252 | Organizational stakeholder scenarios |
@@ -36,7 +36,7 @@ Every question has a mathematically derivable answer, and the scenario space exc
 ### What It Tests (Mapped to DeepMind's Cognitive Framework)
 
 | Test Dimension | DeepMind Sub-Capability | ToM Order | Where LLMs Break |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Belief Attribution | Social Perception | 1st | ~85% accuracy |
 | Nested Beliefs | Theory of Mind | 2nd | ~75% accuracy |
 | Recursive Beliefs | Theory of Mind (advanced) | 3rd | ~40% accuracy |
@@ -52,7 +52,7 @@ Every question has a mathematically derivable answer, and the scenario space exc
 
 The benchmark produces a clear performance gradient across ToM orders:
 
-```
+```text
 Order 1: ████████████████░░░░ ~83%
 Order 2: ███████████████░░░░░ ~78%  
 Order 3: ████████░░░░░░░░░░░░ ~42%  ← Current frontier model ceiling
@@ -65,7 +65,7 @@ This gradient reveals the **exact cognitive ceiling** where each model's social 
 
 ## Architecture
 
-```
+```text
 ┌─────────────────────┐
 │   WorldGenerator    │ ← Procedural world creation (10+ variable parameters)
 │   (world_model.py)  │    Names, locations, objects, perception channels, goals
@@ -120,6 +120,7 @@ python demo.py
 ```
 
 This generates a complete benchmark run with:
+
 - A sample scenario with full transcript
 - Questions at each ToM order (1st through 4th)
 - Ground truth with explanations
@@ -130,6 +131,7 @@ This generates a complete benchmark run with:
 ### Prompt Modes
 
 The benchmark supports two prompt modes to measure the Chain-of-Thought confound:
+
 - **CoT mode** (`use_cot=True`): Includes "think step by step" instruction
 - **Direct mode** (`use_cot=False`): Requests direct answers only
 
@@ -148,7 +150,7 @@ This enables measuring whether CoT helps or hurts ToM performance (Moghaddam & H
 ## Cognitive Science Grounding
 
 | Construct | Reference | How We Test It |
-|---|---|---|
+| --- | --- | --- |
 | False Belief | Wimmer & Perner (1983) | Belief attribution with information asymmetry |
 | Intentional Stance | Dennett (1987) | Nested belief reasoning at 2nd-4th order |
 | Mindreading System | Baron-Cohen (1995) | Deception detection and trust reasoning |
@@ -185,7 +187,7 @@ The benchmark resists training data contamination through:
 
 ## File Structure
 
-```
+```text
 The-Glass-Room/
 ├── demo.py                       # Full demonstration runner
 ├── README.md                     # This file
