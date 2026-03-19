@@ -273,7 +273,7 @@ These files are development-only and should stay local:
 
 ## License
 
-MIT License — built for the Kaggle community.
+[CC0 1.0 Universal](LICENSE) — Public Domain Dedication, as required by the competition rules.
 
 ## Author
 
