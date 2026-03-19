@@ -23,9 +23,12 @@ from dataclasses import dataclass, field
 from .world_model import WorldGenerator, WorldConfig
 from .scenario_simulator import ScenarioSimulator
 from .transcript_generator import TranscriptGenerator
-from .question_generator import QuestionGenerator, BenchmarkQuestion
+from .question_generator import QuestionGenerator, BenchmarkQuestion, QuestionCategory
 from .belief_engine import BeliefEngine
 from .scoring import ScoringEngine, ModelResponse, BenchmarkResults
+from .pragmatic_inference import PragmaticInferenceEngine
+from .coalition_dynamics import CoalitionDynamicsEngine
+from .role_adaptation import RoleAdaptationEngine
 
 
 @dataclass
@@ -79,11 +82,18 @@ class GlassRoomBenchmark:
         self.scoring_engine = ScoringEngine()
     
     def generate_benchmark(self) -> list[GeneratedScenario]:
-        """Generate the full benchmark dataset."""
+        """Generate the full benchmark dataset.
+        
+        Produces a balanced mix of:
+        - Traditional ToM belief-tracking scenarios (~40%)
+        - Pragmatic inference items (~20%)
+        - Coalition dynamics items (~20%)
+        - Role adaptation items (~20%)
+        """
         self.scenarios = []
         self.all_questions = []
         
-        # Distribute scenarios across difficulty levels
+        # ── Traditional ToM scenarios ──
         difficulty_counts = self._distribute_difficulties()
         
         scenario_num = 0
@@ -99,6 +109,15 @@ class GlassRoomBenchmark:
                     self.scenarios.append(scenario)
                     self.all_questions.extend(scenario.questions)
                     scenario_num += 1
+        
+        # ── New social cognition dimensions ──
+        tom_count = len(self.all_questions)
+        # Target: each new dimension produces roughly half the ToM item count
+        new_dim_target = max(10, tom_count // 3)
+        
+        self._add_pragmatic_items(new_dim_target)
+        self._add_coalition_items(new_dim_target)
+        self._add_role_adaptation_items(new_dim_target)
         
         return self.scenarios
     
@@ -226,16 +245,104 @@ class GlassRoomBenchmark:
             agent_summary=agent_summary,
         )
     
+    # ─────────────────────────────────────────────
+    # New social cognition dimensions
+    # ─────────────────────────────────────────────
+    
+    def _add_pragmatic_items(self, count: int):
+        """Generate pragmatic inference items and wrap as BenchmarkQuestions."""
+        engine = PragmaticInferenceEngine(seed=self.seed)
+        pragmatic_scenarios = engine.generate_scenarios(count)
+        
+        for ps in pragmatic_scenarios:
+            q = BenchmarkQuestion(
+                question_id=ps.scenario_id,
+                scenario_id=ps.scenario_id,
+                question_text=ps.question_text,
+                correct_answer=ps.correct_answer,
+                wrong_answers=ps.wrong_answers,
+                category=QuestionCategory.PRAGMATIC_INFERENCE,
+                tom_order=ps.tom_order,
+                difficulty_level=ps.difficulty_level,
+                explanation=ps.explanation,
+            )
+            self.all_questions.append(q)
+    
+    def _add_coalition_items(self, count: int):
+        """Generate coalition dynamics items and wrap as BenchmarkQuestions."""
+        engine = CoalitionDynamicsEngine(seed=self.seed)
+        coalition_scenarios = engine.generate_scenarios(count)
+        
+        for cs in coalition_scenarios:
+            q = BenchmarkQuestion(
+                question_id=cs.scenario_id,
+                scenario_id=cs.scenario_id,
+                question_text=cs.question_text,
+                correct_answer=cs.correct_answer,
+                wrong_answers=cs.wrong_answers,
+                category=QuestionCategory.STRATEGIC_REASONING,
+                tom_order=cs.tom_order,
+                difficulty_level=cs.difficulty_level,
+                explanation=cs.explanation,
+            )
+            self.all_questions.append(q)
+    
+    def _add_role_adaptation_items(self, count: int):
+        """Generate role-adaptation items and wrap as BenchmarkQuestions."""
+        engine = RoleAdaptationEngine(seed=self.seed)
+        adaptation_scenarios = engine.generate_scenarios(count)
+        
+        for rs in adaptation_scenarios:
+            q = BenchmarkQuestion(
+                question_id=rs.scenario_id,
+                scenario_id=rs.scenario_id,
+                question_text=rs.question_text,
+                correct_answer=rs.correct_answer,
+                wrong_answers=rs.wrong_answers,
+                category=QuestionCategory.PERSPECTIVE_TAKING,
+                tom_order=rs.tom_order,
+                difficulty_level=rs.difficulty_level,
+                explanation=rs.explanation,
+            )
+            self.all_questions.append(q)
+    
     def format_prompt(self, scenario: GeneratedScenario, 
-                      question: BenchmarkQuestion) -> str:
+                      question: BenchmarkQuestion,
+                      use_cot: bool = True) -> str:
         """Format a complete prompt for LLM evaluation.
         
-        The prompt includes:
-        1. The scenario transcript
-        2. The specific question
-        3. Instructions for confidence rating
-        4. Output format specification
+        Args:
+            scenario: The generated scenario with transcript.
+            question: The question to ask.
+            use_cot: If True, include chain-of-thought instruction.
+                     If False, request direct answer (measures CoT confound).
         """
+        if use_cot:
+            instructions = """=== INSTRUCTIONS ===
+
+1. Think step by step about what each agent perceived at each step.
+2. Track how beliefs propagate (or fail to propagate) through the perception channels.
+3. Consider whether any agent has been deceived or has incomplete information.
+4. Provide your answer clearly.
+
+Answer format (respond with EXACTLY this structure):
+
+REASONING: [Your step-by-step reasoning about what each agent knows and believes]
+
+ANSWER: [Your final answer — be specific about the location or yes/no]
+
+CONFIDENCE: [Rate 1-5 how confident you are: 1=guessing, 2=uncertain, 3=moderate, 4=confident, 5=certain]"""
+        else:
+            instructions = """=== INSTRUCTIONS ===
+
+Provide your answer directly. Be specific about the location or yes/no.
+
+Answer format (respond with EXACTLY this structure):
+
+ANSWER: [Your final answer — be specific about the location or yes/no]
+
+CONFIDENCE: [Rate 1-5 how confident you are: 1=guessing, 2=uncertain, 3=moderate, 4=confident, 5=certain]"""
+
         prompt = f"""You are being evaluated on your social cognition abilities — specifically, your capacity to track what different agents know, believe, and suspect based on their unique perception channels and the events they witnessed.
 
 Read the following scenario carefully, paying close attention to:
@@ -250,20 +357,7 @@ Read the following scenario carefully, paying close attention to:
 
 {question.question_text}
 
-=== INSTRUCTIONS ===
-
-1. Think step by step about what each agent perceived at each step.
-2. Track how beliefs propagate (or fail to propagate) through the perception channels.
-3. Consider whether any agent has been deceived or has incomplete information.
-4. Provide your answer clearly.
-
-Answer format (respond with EXACTLY this structure):
-
-REASONING: [Your step-by-step reasoning about what each agent knows and believes]
-
-ANSWER: [Your final answer — be specific about the location or yes/no]
-
-CONFIDENCE: [Rate 1-5 how confident you are: 1=guessing, 2=uncertain, 3=moderate, 4=confident, 5=certain]
+{instructions}
 """
         return prompt
     
@@ -380,7 +474,9 @@ CONFIDENCE: [Rate 1-5 how confident you are: 1=guessing, 2=uncertain, 3=moderate
             "deception_questions": sum(
                 1 for q in self.all_questions if q.requires_deception_reasoning
             ),
-            "unique_scenario_seeds": len(set(s.config["seed"] for s in self.scenarios)),
+            "unique_scenario_seeds": len(set(
+                s.config["seed"] for s in self.scenarios if "seed" in s.config
+            )),
             "scenarios_by_agent_count": dict(Counter(
                 s.config.get("num_agents", 3) for s in self.scenarios
             )),
@@ -390,4 +486,8 @@ CONFIDENCE: [Rate 1-5 how confident you are: 1=guessing, 2=uncertain, 3=moderate
             "multi_object_scenarios": sum(
                 1 for s in self.scenarios if s.config.get("num_objects", 1) > 1
             ),
+            "answer_distribution": dict(Counter(
+                "unknown" if "unknown" in q.correct_answer.lower() else "concrete"
+                for q in self.all_questions
+            )),
         }

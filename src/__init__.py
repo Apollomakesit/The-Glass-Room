@@ -1,1 +1,1 @@
-"""The Glass Room — Multi-Order Theory of Mind Benchmark."""
+"""The Glass Room — Comprehensive Social Cognition Benchmark."""

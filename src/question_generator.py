@@ -221,9 +221,11 @@ class QuestionGenerator:
         questions = []
         obj_name = list(self.engine.objects.keys())[0]
         
-        # Generate all valid agent pairs
+        # Generate all valid agent pairs, preferring those with concrete beliefs
         pairs = [(a, b) for a in self.agent_names for b in self.agent_names if a != b]
         self.rng.shuffle(pairs)
+        # Sort: concrete beliefs first, unknown last
+        pairs.sort(key=lambda p: self.engine.query_belief([p[0], p[1]], obj_name) is None)
         
         for a, b in pairs[:count]:
             nested_belief = self.engine.query_belief([a, b], obj_name)
@@ -282,6 +284,8 @@ class QuestionGenerator:
                     for c in self.agent_names 
                     if a != b and b != c and a != c]
         self.rng.shuffle(triples)
+        # Prefer chains that yield concrete beliefs over "unknown"
+        triples.sort(key=lambda t: self.engine.query_belief([t[0], t[1], t[2]], obj_name) is None)
         
         for a, b, c in triples[:count]:
             third_order = self.engine.query_belief([a, b, c], obj_name)
@@ -337,15 +341,20 @@ class QuestionGenerator:
         if len(self.agent_names) < 3:
             return questions
         
-        # For 4th order, we can reuse agents in the chain
-        for _ in range(min(count, 2)):  # Fewer 4th order questions
+        # Build candidate chains, score by whether they yield concrete beliefs
+        candidates = []
+        for _ in range(50):  # sample many candidate chains
             chain = [self.rng.choice(self.agent_names) for _ in range(4)]
-            # Ensure no adjacent duplicates
             for i in range(1, len(chain)):
                 while chain[i] == chain[i-1]:
                     chain[i] = self.rng.choice(self.agent_names)
-            
-            fourth_order = self.engine.query_belief(chain, obj_name)
+            result = self.engine.query_belief(chain, obj_name)
+            candidates.append((chain, result))
+        
+        # Prefer chains with concrete beliefs (not None)
+        candidates.sort(key=lambda x: x[1] is None)
+        
+        for chain, fourth_order in candidates[:min(count, 2)]:
             correct = fourth_order or "unknown"
             all_locs = list(self.engine.locations.keys())
             wrong_answers = [l for l in all_locs if l != fourth_order][:3]
@@ -353,7 +362,7 @@ class QuestionGenerator:
             a, b, c, d = chain
             
             question_text = (
-                f"This is a 4th-order belief question. Think carefully step by step.\n\n"
+                f"This is a 4th-order belief question.\n\n"
                 f"What does {a} think {b} thinks {c} thinks {d} believes about "
                 f"the location of {obj_name}?\n\n"
                 f"Consider each agent's perception channel and what information "

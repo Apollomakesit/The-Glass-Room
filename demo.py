@@ -156,6 +156,8 @@ def demo_full_benchmark():
     print(f"  Scenarios by agent count: {stats.get('scenarios_by_agent_count', {})}")
     print(f"  Scenarios by narrator mode: {stats.get('scenarios_by_narrator_mode', {})}")
     print(f"  Multi-object scenarios: {stats.get('multi_object_scenarios', 0)}")
+    if 'answer_distribution' in stats:
+        print(f"  Answer distribution: {stats['answer_distribution']}")
     
     # Export dataset
     script_dir = os.path.dirname(os.path.abspath(__file__))

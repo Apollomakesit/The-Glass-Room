@@ -1,6 +1,6 @@
 # 🧊 The Glass Room
 
-**Multi-Order Theory of Mind Benchmark for Measuring AGI Social Cognition**
+**Comprehensive Social Cognition Benchmark for Measuring AGI**
 
 > Designed for the Google DeepMind × Kaggle "Measuring Progress Toward AGI" Hackathon (March 2026)  
 > Track: **Social Cognition** | Prize Pool: **$200,000**
@@ -9,7 +9,7 @@
 
 ## What This Benchmark Measures
 
-The Glass Room tests whether language models can truly *reason* about social situations — tracking nested beliefs, detecting deception, and navigating information asymmetry — rather than pattern-matching against memorized social scenarios.
+The Glass Room tests whether language models can truly *reason* about social situations across four complementary dimensions: recursive belief tracking, pragmatic inference, organizational coalition dynamics, and audience-adaptive communication. Unlike existing ToM benchmarks that probe a single skill, this produces a **multi-dimensional cognitive profile** revealing exactly where social reasoning breaks down.
 
 ### The Core Innovation
 
@@ -22,6 +22,15 @@ Perception Channels × Action Visibility × Communication Truthfulness
 
 Every question has a mathematically derivable answer, and the scenario space exceeds 10¹² configurations — making training data contamination effectively impossible.
 
+### Four Evaluation Dimensions
+
+| Dimension | What It Tests | Item Count | Source |
+|---|---|---|---|
+| **Recursive Belief Tracking** | 1st–4th order ToM, false beliefs, deception detection, information asymmetry | ~800 | Procedural belief engine |
+| **Pragmatic Inference** | Corporate euphemisms, indirect refusals, escalation signals, strategic omissions | ~280 | Enterprise communication templates |
+| **Coalition Dynamics** | Blocking coalitions, pivotal voters, hidden agendas, coalition fracture prediction | ~300 | Organizational stakeholder scenarios |
+| **Role Adaptation** | Audience-aware register shifting, information selectivity, tone calibration | ~40 | Incident communication scenarios |
+
 ### What It Tests (Mapped to DeepMind's Cognitive Framework)
 
 | Test Dimension | DeepMind Sub-Capability | ToM Order | Where LLMs Break |
@@ -31,9 +40,9 @@ Every question has a mathematically derivable answer, and the scenario space exc
 | Recursive Beliefs | Theory of Mind (advanced) | 3rd | ~40% accuracy |
 | Deep Recursive | Cognitive ceiling probe | 4th | ~5% accuracy |
 | Deception Detection | Social Skills | 1st-2nd | ~70% accuracy |
-| Information Asymmetry | Social Perception | 1st | ~90% accuracy |
-| Strategic Reasoning | Social Skills (negotiation) | 2nd | ~80% accuracy |
 | Pragmatic Inference | Social Skills (cooperation) | 2nd | ~50% accuracy |
+| Coalition Dynamics | Strategic Reasoning | 2nd-3rd | ~45% accuracy |
+| Role Adaptation | Perspective Taking | 2nd | ~60% accuracy |
 
 ### Discriminatory Power
 
@@ -75,12 +84,16 @@ This gradient reveals the **exact cognitive ceiling** where each model's social 
 └────────┬────────────┘     └─────────────────────┘
          │
          ▼
-┌─────────────────────┐
-│ QuestionGenerator   │ ← Questions at each ToM order with ground truth
-│ (question_gen.py)   │    8 categories, 5 difficulty levels
-└────────┬────────────┘
-         │
-         ▼
+┌─────────────────────┐     ┌─────────────────────────────────────┐
+│ QuestionGenerator   │     │  New Social Cognition Engines       │
+│ (question_gen.py)   │     │  ├── PragmaticInferenceEngine       │
+│                     │     │  ├── CoalitionDynamicsEngine        │
+│  10 categories,     │     │  └── RoleAdaptationEngine           │
+│  5 difficulty levels│     │                                     │
+└────────┬────────────┘     └──────────────┬──────────────────────┘
+         │                                 │
+         └──────────┬──────────────────────┘
+                    ▼
 ┌─────────────────────┐
 │   ScoringEngine     │ ← Confidence-weighted calibration scoring
 │   (scoring.py)      │    Links Social Cognition with Metacognition
@@ -101,9 +114,17 @@ This generates a complete benchmark run with:
 - A sample scenario with full transcript
 - Questions at each ToM order (1st through 4th)
 - Ground truth with explanations
-- **50 unique scenarios** (831 questions) for statistical significance
+- **50 ToM scenarios + 600+ social cognition items = ~1,400 questions total**
 - Structural variety: 3–5 agent scenarios, multiple narrator modes, multi-object tracking
 - Full benchmark statistics and simulated scoring with cognitive profile
+
+### Prompt Modes
+
+The benchmark supports two prompt modes to measure the Chain-of-Thought confound:
+- **CoT mode** (`use_cot=True`): Includes "think step by step" instruction
+- **Direct mode** (`use_cot=False`): Requests direct answers only
+
+This enables measuring whether CoT helps or hurts ToM performance (Moghaddam & Honey, 2023 found CoT can degrade social reasoning).
 
 ### On Kaggle
 
@@ -122,10 +143,20 @@ This generates a complete benchmark run with:
 | False Belief | Wimmer & Perner (1983) | Belief attribution with information asymmetry |
 | Intentional Stance | Dennett (1987) | Nested belief reasoning at 2nd-4th order |
 | Mindreading System | Baron-Cohen (1995) | Deception detection and trust reasoning |
-| Gricean Implicature | Grice (1975) | Pragmatic inference from speech patterns |
+| Gricean Implicature | Grice (1975) | Pragmatic inference from enterprise speech |
 | Common Ground | Stalnaker (1999) | Information asymmetry via perception channels |
+| Coalition Formation | Gamson (1961) | Multi-stakeholder organizational reasoning |
+| Audience Design | Bell (1984) | Role-adapted communication shifting |
 | Copresence Heuristics | Clark & Marshall (1981) | Visual/auditory/reported channel modeling |
-| Tacit Knowledge | Polanyi (1966) | Implicit social contract navigation |
+
+---
+
+## Known Limitations (Honest Assessment)
+
+1. **No human baseline**: We report expected LLM breakdowns but haven't validated against human performance. Adding human norms would significantly strengthen calibration claims.
+2. **Pragmatic inference uses templates**: While the variable pools are large, the underlying pragmatic inference structures come from ~13 templates. Real-world pragmatic reasoning is more open-ended.
+3. **Coalition scenarios are simplified**: Real organizational politics involve repeated games, reputation effects, and emotional factors not captured here.
+4. **Single-session only**: No multi-turn or longitudinal social reasoning is tested.
 
 ---
 
@@ -147,7 +178,7 @@ The benchmark resists training data contamination through:
 The-Glass-Room/
 ├── demo.py                       # Full demonstration runner
 ├── README.md                     # This file
-├── glass_room_dataset.json       # Full benchmark dataset (50 scenarios, 831 questions)
+├── glass_room_dataset.json       # Full benchmark dataset (~1,400 questions)
 ├── kaggle_flat_dataset.json      # Kaggle SDK-compatible flat format
 └── src/
     ├── __init__.py
@@ -156,6 +187,9 @@ The-Glass-Room/
     ├── scenario_simulator.py     # Goal-driven action generation
     ├── transcript_generator.py   # Natural language transcript production
     ├── question_generator.py     # Multi-order ToM question generation
+    ├── pragmatic_inference.py    # Enterprise pragmatic inference engine
+    ├── coalition_dynamics.py     # Organizational coalition dynamics engine
+    ├── role_adaptation.py        # Audience-adaptive communication engine
     ├── scoring.py                # Confidence-weighted scoring engine
     ├── benchmark_runner.py       # Main orchestrator
     └── kaggle_integration.py     # Kaggle Benchmarks SDK template
