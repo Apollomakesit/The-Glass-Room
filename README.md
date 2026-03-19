@@ -147,8 +147,10 @@ This enables measuring whether CoT helps or hurts ToM performance (Moghaddam & H
 6. If you interrupt the notebook before `%choose` runs, Kaggle will not persist that task run in the benchmark UI
 
 Optional scaling knobs:
+
 - Set `GLASS_ROOM_MAX_QUESTIONS` to raise or lower the sampled question count per model
 - Set `GLASS_ROOM_TARGET_MODELS` and `GLASS_ROOM_MIN_MODELS` to control how many models are evaluated
+- Set `GLASS_ROOM_PROGRESS_BATCH_SIZE` to control how often the notebook prints progress updates during evaluation
 - Set `GLASS_ROOM_FULL_BENCHMARK=1` only when you intentionally want the full dataset and full model slate
 
 ---
@@ -248,6 +250,8 @@ Step-by-step instructions to deploy this benchmark on Kaggle:
     - Load the full 1,869-item dataset
     - Build a bounded, stratified evaluation slice by default so the submission completes in practical time
     - Evaluate a smaller provider-diverse model set by default
+    - Print per-batch progress with elapsed time and ETA while the evaluation is running
+    - Write `glass_room_progress.csv` and `glass_room_results_partial.csv` as live progress artifacts during the run
     - Generate visualizations and summary statistics for the sampled run
 2. The final cell (`%choose glass_room_social_cognition`) registers it as a benchmark. Interrupted runs that do not reach this cell will not appear in Kaggle's task list.
 
