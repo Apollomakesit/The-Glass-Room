@@ -142,8 +142,14 @@ This enables measuring whether CoT helps or hurts ToM performance (Moghaddam & H
 1. Create a **Kaggle Dataset** named `the-glass-room` and upload `kaggle_flat_dataset.json`
 2. Open `glass_room_kaggle.ipynb` as a new Kaggle Benchmark notebook
 3. Add the dataset as input (the notebook reads from `/kaggle/input/the-glass-room/`)
-4. Run all cells — the notebook evaluates 8 models across all 1,869 questions
+4. Run all cells — by default the notebook uses a bounded, stratified submission profile so the run finishes and reaches task registration on Kaggle
 5. Use `%choose glass_room_social_cognition` to register the benchmark
+6. If you interrupt the notebook before `%choose` runs, Kaggle will not persist that task run in the benchmark UI
+
+Optional scaling knobs:
+- Set `GLASS_ROOM_MAX_QUESTIONS` to raise or lower the sampled question count per model
+- Set `GLASS_ROOM_TARGET_MODELS` and `GLASS_ROOM_MIN_MODELS` to control how many models are evaluated
+- Set `GLASS_ROOM_FULL_BENCHMARK=1` only when you intentionally want the full dataset and full model slate
 
 ---
 
@@ -238,11 +244,12 @@ Step-by-step instructions to deploy this benchmark on Kaggle:
 ### 3. Run the Benchmark
 
 1. Click **Run All** — the notebook will:
-   - Install `kaggle-benchmarks`
-   - Load the 1,869-item dataset
-   - Evaluate 8 models (Gemini 2.5 Pro/Flash, Claude Sonnet 4, GPT-4o, DeepSeek V3, Gemma 3 27B, Mistral Large, Ministral 3B)
-   - Generate visualizations and summary statistics
-2. The final cell (`%choose glass_room_social_cognition`) registers it as a benchmark
+    - Install `kaggle-benchmarks`
+    - Load the full 1,869-item dataset
+    - Build a bounded, stratified evaluation slice by default so the submission completes in practical time
+    - Evaluate a smaller provider-diverse model set by default
+    - Generate visualizations and summary statistics for the sampled run
+2. The final cell (`%choose glass_room_social_cognition`) registers it as a benchmark. Interrupted runs that do not reach this cell will not appear in Kaggle's task list.
 
 ### 4. Submit the Writeup
 
