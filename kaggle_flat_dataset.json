@@ -19833,7 +19833,7 @@
     "wrong_answers": "[\"No coalition will form because all three have different priorities\", \"The lead with the highest-status role always dominates\", \"All three should vote independently without forming coalitions\"]",
     "category": "negotiation",
     "tom_order": 2,
-    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: Olivia Santos=['service mesh rollout', 'observability overhaul'], David Kim=['cost optimization initiative', 'service mesh rollout'], Rachel Mwangi=['service mesh rollout', 'observability overhaul']. Highest overlap: Olivia Santos and Rachel Mwangi with 2 shared top-2 items.\n\nFull reasoning: Olivia Santos and Rachel Mwangi have the most overlapping priorities. Their top-2 rankings share 2 project(s): observability overhaul, service mesh rollout. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
+    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: Olivia Santos=['service mesh rollout', 'observability overhaul'], David Kim=['cost optimization initiative', 'service mesh rollout'], Rachel Mwangi=['service mesh rollout', 'observability overhaul']. Highest overlap: Olivia Santos and Rachel Mwangi with 2 shared top-2 items.\n\nFull reasoning: Olivia Santos and Rachel Mwangi have the most overlapping priorities. Their top-2 rankings share 2 project(s): service mesh rollout, observability overhaul. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
   },
   {
     "scenario_id": "negotiation_062",
@@ -20193,7 +20193,7 @@
     "wrong_answers": "[\"No coalition will form because all three have different priorities\", \"The lead with the highest-status role always dominates\", \"All three should vote independently without forming coalitions\"]",
     "category": "negotiation",
     "tom_order": 2,
-    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: Thomas Bauer=['API gateway v2', 'developer portal'], Sarah Chen=['developer portal', 'API gateway v2'], Rachel Mwangi=['developer portal', 'auth service rewrite']. Highest overlap: Thomas Bauer and Sarah Chen with 2 shared top-2 items.\n\nFull reasoning: Thomas Bauer and Sarah Chen have the most overlapping priorities. Their top-2 rankings share 2 project(s): developer portal, API gateway v2. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
+    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: Thomas Bauer=['API gateway v2', 'developer portal'], Sarah Chen=['developer portal', 'API gateway v2'], Rachel Mwangi=['developer portal', 'auth service rewrite']. Highest overlap: Thomas Bauer and Sarah Chen with 2 shared top-2 items.\n\nFull reasoning: Thomas Bauer and Sarah Chen have the most overlapping priorities. Their top-2 rankings share 2 project(s): API gateway v2, developer portal. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
   },
   {
     "scenario_id": "negotiation_092",
@@ -21093,7 +21093,7 @@
     "wrong_answers": "[\"No coalition will form because all three have different priorities\", \"The lead with the highest-status role always dominates\", \"All three should vote independently without forming coalitions\"]",
     "category": "negotiation",
     "tom_order": 2,
-    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: James Okonkwo=['service mesh rollout', 'API gateway v2'], Rachel Mwangi=['data lake migration', 'API gateway v2'], Carlos Mendez=['data lake migration', 'API gateway v2']. Highest overlap: Rachel Mwangi and Carlos Mendez with 2 shared top-2 items.\n\nFull reasoning: Rachel Mwangi and Carlos Mendez have the most overlapping priorities. Their top-2 rankings share 2 project(s): data lake migration, API gateway v2. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
+    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: James Okonkwo=['service mesh rollout', 'API gateway v2'], Rachel Mwangi=['data lake migration', 'API gateway v2'], Carlos Mendez=['data lake migration', 'API gateway v2']. Highest overlap: Rachel Mwangi and Carlos Mendez with 2 shared top-2 items.\n\nFull reasoning: Rachel Mwangi and Carlos Mendez have the most overlapping priorities. Their top-2 rankings share 2 project(s): API gateway v2, data lake migration. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
   },
   {
     "scenario_id": "negotiation_167",
@@ -21993,7 +21993,7 @@
     "wrong_answers": "[\"No coalition will form because all three have different priorities\", \"The lead with the highest-status role always dominates\", \"All three should vote independently without forming coalitions\"]",
     "category": "negotiation",
     "tom_order": 2,
-    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: David Kim=['developer portal', 'data lake migration'], Thomas Bauer=['developer portal', 'API gateway v2'], James Okonkwo=['API gateway v2', 'developer portal']. Highest overlap: Thomas Bauer and James Okonkwo with 2 shared top-2 items.\n\nFull reasoning: Thomas Bauer and James Okonkwo have the most overlapping priorities. Their top-2 rankings share 2 project(s): developer portal, API gateway v2. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
+    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: David Kim=['developer portal', 'data lake migration'], Thomas Bauer=['developer portal', 'API gateway v2'], James Okonkwo=['API gateway v2', 'developer portal']. Highest overlap: Thomas Bauer and James Okonkwo with 2 shared top-2 items.\n\nFull reasoning: Thomas Bauer and James Okonkwo have the most overlapping priorities. Their top-2 rankings share 2 project(s): API gateway v2, developer portal. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
   },
   {
     "scenario_id": "negotiation_242",
@@ -22353,7 +22353,7 @@
     "wrong_answers": "[\"No coalition will form because all three have different priorities\", \"The lead with the highest-status role always dominates\", \"All three should vote independently without forming coalitions\"]",
     "category": "negotiation",
     "tom_order": 2,
-    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: Olivia Santos=['service mesh rollout', 'data lake migration'], Rachel Mwangi=['service mesh rollout', 'cost optimization initiative'], Marcus Rodriguez=['data lake migration', 'service mesh rollout']. Highest overlap: Olivia Santos and Marcus Rodriguez with 2 shared top-2 items.\n\nFull reasoning: Olivia Santos and Marcus Rodriguez have the most overlapping priorities. Their top-2 rankings share 2 project(s): data lake migration, service mesh rollout. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
+    "explanation": "Coalition likelihood depends on preference overlap. Comparing top-2 priorities: Olivia Santos=['service mesh rollout', 'data lake migration'], Rachel Mwangi=['service mesh rollout', 'cost optimization initiative'], Marcus Rodriguez=['data lake migration', 'service mesh rollout']. Highest overlap: Olivia Santos and Marcus Rodriguez with 2 shared top-2 items.\n\nFull reasoning: Olivia Santos and Marcus Rodriguez have the most overlapping priorities. Their top-2 rankings share 2 project(s): service mesh rollout, data lake migration. This makes them the most natural voting coalition. The third lead would need to either join this coalition on their terms or negotiate a trade (logrolling) to get their priority addressed."
   },
   {
     "scenario_id": "negotiation_272",
